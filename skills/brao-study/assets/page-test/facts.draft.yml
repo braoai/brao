@@ -1,0 +1,12 @@
+# Fictional product. Replace each statement and evidence URL before review.
+vendor: rooms
+status: draft
+facts:
+  - id: included_cable
+    statement: The standalone Room Bar includes one HDMI cable.
+    scope: {other: Standalone Room Bar}
+    evidence_url: https://rooms.example/docs/box#cables
+  - id: separate_controller
+    statement: The touch controller for the standalone Room Bar is sold separately.
+    scope: {other: Standalone Room Bar}
+    evidence_url: https://rooms.example/docs/box#controller

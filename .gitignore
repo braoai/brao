@@ -1,0 +1,24 @@
+# Run outputs: databases, blobs and snapshots contain copies of third-party pages — never commit them
+runs/
+*.db
+*.db-wal
+*.db-shm
+*.db.agreement-lock
+
+# Secrets
+.env
+.env.*
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+dist/
+build/
+*.egg-info/
+
+# macOS
+.DS_Store

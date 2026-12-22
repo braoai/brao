@@ -1,0 +1,6 @@
+<section id="discover" hidden class="patterns" aria-labelledby="patterns-title">
+<div class="section-row"><h2 id="patterns-title">Autodiscovery</h2><div class="controls"><label class="sr-only" for="pattern-turn">Answer to screen</label><select class="confidence" id="pattern-turn"></select><label class="sr-only" for="pattern-scope">Comparisons</label><select class="confidence" id="pattern-scope"><option value="pairs">All path pairs</option><option value="branches">Branch summaries</option></select><label class="sort-label">Sort by <select class="confidence" id="pattern-sort"><option value="absolute">Largest gap</option><option value="descending">Highest A − B first</option><option value="ascending">Lowest A − B first</option><option value="negative">Negative A − B only</option></select></label><button class="outline" id="download">Export findings · JSON</button></div></div>
+<div id="pattern-metrics"></div>
+<p class="small" id="pattern-note" aria-live="polite"></p>
+<p class="footnote">The observed gap allows either outcome for unclassified replies. The confidence interval also accounts for variation across independent study repeats.</p>
+<div class="dx-table-wrap"><table class="dx-table"><thead><tr><th>Branch A</th><th>Branch B</th><th>A − B</th><th id="pattern-confidence">Interval</th></tr></thead><tbody id="patterns"></tbody></table></div></section>

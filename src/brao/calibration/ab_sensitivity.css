@@ -1,0 +1,31 @@
+#sensitivity {margin:24px 0 32px;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);scroll-margin-top:32px}
+#sensitivity summary {font-weight:650;font-size:17px;padding:13px 0}
+#sensitivity summary span {font-weight:400;font-size:14px;color:var(--muted)}
+#sensitivity p {margin:0;max-width:none}
+#sensitivity .bias-intro {font-size:15px;margin-bottom:16px}
+#sensitivity .bias-grid {display:grid;grid-template-columns:1fr 1.14fr;gap:clamp(28px,5vw,75px);padding:16px 0 21px;border-top:1px solid var(--rule)}
+#sensitivity .bias-heading {font-size:14px;font-weight:600;display:flex;align-items:baseline;gap:8px;justify-content:space-between}
+#sensitivity .bias-heading output {font-size:21px;white-space:nowrap;color:var(--a);font-weight:650}
+#sensitivity .bias-change {margin:15px 0 9px;width:100%;accent-color:var(--a);cursor:pointer}
+#sensitivity .bias-axis {display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+#sensitivity .bias-presets {display:flex;gap:6px;flex-wrap:wrap;margin-top:16px}
+#sensitivity .bias-presets button {padding:4px 11px;background:transparent;border:1px solid var(--rule);border-radius:5px;font-size:13px}
+#sensitivity .bias-presets button[aria-pressed=true] {border-color:var(--a);background:var(--a);color:white}
+#sensitivity .bias-presets button:hover {border-color:var(--a)}
+#sensitivity .bias-effect {display:flex;align-items:baseline;column-gap:13px;flex-wrap:wrap}
+#sensitivity .bias-effect strong {font-weight:680;letter-spacing:-.03em;font-size:29px}
+#sensitivity .bias-effect span {font-size:14px;color:var(--muted)}
+#sensitivity .bias-plot {height:29px;position:relative;margin:7px 4px 1px}
+#sensitivity .bias-plot:before {content:"";position:absolute;left:0;right:0;top:14px;border-top:1px solid var(--rule)}
+#sensitivity .bias-plot i {position:absolute}
+#sensitivity #bias-zero {height:27px;border-left:1.5px dashed var(--muted);left:50%}
+#sensitivity #bias-ci {height:6px;background:var(--a);top:12px;border-radius:4px}
+#sensitivity #bias-dot {background:var(--a);top:7px;width:16px;height:16px;border:2px solid var(--paper);border-radius:50%;transform:translateX(-50%)}
+#sensitivity #bias-state {font-size:14px;margin-top:11px}
+#sensitivity .bias-cutoffs {border-top:1px solid var(--rule);display:grid;grid-template-columns:1fr 1.14fr;gap:12px clamp(28px,5vw,75px);padding:14px 0}
+#sensitivity .bias-cutoffs p {font-size:14px}
+#sensitivity .bias-cutoffs b {font-weight:650;margin-right:8px;font-size:18px}
+#sensitivity .bias-note {font-size:13px;color:var(--muted);padding:0 0 18px;line-height:1.6}
+#sensitivity .bias-note a {color:inherit}
+#sensitivity [hidden]{display:none!important}
+@media (max-width:760px){#sensitivity .bias-grid,#sensitivity .bias-cutoffs{grid-template-columns:1fr}#sensitivity summary span{display:block}}

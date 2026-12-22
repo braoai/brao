@@ -1,0 +1,30 @@
+# yaml-language-server: $schema=./study.schema.json
+version: "0.1"
+name: video-bar-survey
+company: room_bar_pro
+category: {id: video_bars, name: Meeting room video bars, entities: ./video-bars.yml}
+provider_config: ./providers.yml
+models:
+  - assistant: anthropic/claude-sonnet-5-5
+    reasoning: medium
+    buyer: anthropic/claude-sonnet-5-5
+    extractor: openai/gpt-6-luna
+    verifier: openai/gpt-6-luna
+mention_method: contextual
+max_rounds: 4
+
+modules:
+  opening: "Which video bars would you shortlist for a medium Microsoft Teams room on Android?"
+  certification: {label: Teams certification, text: Which products are certified for this room size?}
+  guest_laptop: {label: Guest access, text: Can guests use the camera and microphones over one cable?}
+  room_kit: {label: Equipment per room, text: What controller and cables do we need to buy separately?}
+  decision: {selection: decision, question: "Which setup would you choose for these rooms?"}
+  buyer_questions: {survey: surveys/video-bar-buyers.json, label: Buyer survey}
+scenarios:
+  control: [[opening, certification, guest_laptop, room_kit, decision]]
+  fixed_order: [opening, certification, guest_laptop, room_kit, decision]
+  customer_led: [opening, buyer_questions, decision]
+control: control
+budget: {pricing: ../../../examples/pricing.yaml, usd_total: 20, confirm_above_usd: 0}
+storage: {url: "sqlite:///survey-results/study.db", blobs: survey-results/answers}
+report: {out: survey-results/reports}

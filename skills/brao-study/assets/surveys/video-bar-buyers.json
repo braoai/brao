@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "study": "video-bar-survey",
+  "paths": [
+    {
+      "topics": [],
+      "ending": "stop",
+      "count": 1
+    },
+    {
+      "topics": [
+        "certification"
+      ],
+      "ending": "stop",
+      "count": 1
+    },
+    {
+      "topics": [
+        "certification",
+        "guest_laptop"
+      ],
+      "ending": "decision",
+      "count": 2
+    },
+    {
+      "topics": [
+        "certification",
+        "guest_laptop",
+        "room_kit"
+      ],
+      "ending": "stop",
+      "count": 4
+    },
+    {
+      "topics": [
+        "room_kit",
+        "guest_laptop"
+      ],
+      "ending": "stop",
+      "count": 3
+    }
+  ],
+  "incomplete_responses": 1,
+  "stop_offered": true
+}

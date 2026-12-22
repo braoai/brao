@@ -1,0 +1,28 @@
+# Credentials are environment variable names. Select models in the study.
+version: "0.1"
+
+providers:
+  - name: anthropic
+    api_key_env: ANTHROPIC_API_KEY
+    blackbox:
+      web_search: native
+      page_reading: true
+  - name: openai
+    api_key_env: OPENAI_API_KEY
+
+web:
+  mode: record
+  snapshot_dir: snapshots
+  window_days: 3
+  locations:
+    US: US
+    UK: GB
+    EU: DE
+  default_location: US
+  fetcher:
+    user_agent: brao/0.1 (+https://github.com/braoai/brao)
+    respect_robots: true
+    per_domain_rps: 1
+    timeout_s: 20
+    dns: system
+concurrency: {anthropic: 8}

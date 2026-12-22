@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Buyer dialogue funnel</title>
+<style>
+:root{color-scheme:light;--ink:#171515;--muted:#615b5c;--mark:#756869;--line:#d1caca;--soft:#e6e1e0;--paper:#f8f8f8}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 "Inter","Helvetica Neue",Arial,sans-serif}
+header,main,nav{width:min(90rem,100%);margin:auto;padding-inline:clamp(1.1rem,6.5vw,6.8rem)}
+nav{display:flex;align-items:center;flex-wrap:wrap;gap:.35rem clamp(1rem,4vw,4rem);min-height:3.8rem;font-size:.88rem}nav b{margin-right:auto;font-size:1.35rem;letter-spacing:-.05em}
+a{color:inherit;text-underline-offset:.2em;overflow-wrap:anywhere}a:hover,summary:hover{text-decoration:underline}
+header{padding-block:clamp(2rem,5vw,4.5rem) 1.5rem}h1,h2,h3,p{margin:0 0 .65rem}
+h1{font-size:clamp(1.95rem,3.2vw,2.75rem);line-height:1.16;letter-spacing:-.04em;font-weight:600}
+h1::before{content:"# ";color:var(--mark)}h2{font-size:clamp(1.25rem,2vw,1.75rem);line-height:1.25;letter-spacing:-.035em}
+section>h2::before{content:"## ";color:var(--mark)}h3{font-size:1.02rem;margin-top:1.2rem}main{padding-bottom:4rem}
+.controls{display:flex;align-items:center;flex-wrap:wrap;gap:.6rem 1.4rem;margin-top:1.35rem}select,button{font:inherit;color:inherit}
+select{padding:.3rem .55rem;border:1px solid var(--line);background:var(--paper)}:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.note,.muted,small{font-size:.89rem;color:var(--muted)}.overview{padding-block:1rem 2rem}.summary-rows{display:flex;flex-wrap:wrap;gap:1rem 2rem;margin:.8rem 0}.summary-rows p{margin:0;max-width:24rem}.summary-rows strong,.summary-rows small{display:block}.summary-rows strong{font-size:1.1rem}
+.stage-breakdown{max-width:25rem;min-width:0}.stage-breakdown table{width:100%;border-collapse:collapse;font-size:.9rem;margin:.35rem 0}.stage-breakdown td,.stage-breakdown th{text-align:left;padding:.25rem .5rem .25rem 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}.stage-breakdown tbody th{font-weight:400}.stage-breakdown tr:last-child th,.stage-breakdown tr:last-child td{font-weight:600}.box-link{display:block;border:0;padding:0;background:none;cursor:pointer;color:inherit;font:inherit;text-decoration:underline;text-underline-offset:.2em}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(1.5rem,4vw,4rem);align-items:start}
+aside{border-top:2px solid var(--ink);padding-top:1.1rem;position:sticky;top:.8rem;max-height:92vh;overflow:auto;scroll-margin-top:1rem}
+.tree-wrap{min-width:0;container-type:inline-size}
+.tree{
+  /* Keep the deepest card readable in a narrow report column. */
+  --indent:min(clamp(26px,6.1vw,50px),calc(42cqi / var(--levels,1)));
+  --inset:calc(var(--indent) * .4);
+  --elbow:calc(var(--indent) - var(--inset));
+  --gap:18px;--stroke:2px;--node-top:13px;--caption-height:1.25rem;
+  --entry:calc(1px + var(--node-top) + var(--caption-height) / 2);
+}
+.tree,.tree ul{list-style:none;padding:0;margin:0}
+.tree>li+li{margin-top:1.5rem}
+.path-label{margin:0 0 .4rem;font-size:.89rem;color:var(--muted)}
+.tree .children{padding-left:var(--inset)}
+.children>li{position:relative;padding:var(--gap) 0 0 var(--elbow)}
+.children>li::before,.children>li::after{content:"";position:absolute;left:0;background:#817779;pointer-events:none}
+.children>li::before{top:0;bottom:0;width:var(--stroke)}
+.children>li::after{top:calc(var(--gap) + var(--entry) - var(--stroke) / 2);width:var(--elbow);height:var(--stroke)}
+.children>li:last-child::before{bottom:auto;height:calc(var(--gap) + var(--entry) + var(--stroke) / 2)}
+.node{display:block;width:100%;text-align:left;color:var(--ink);background:var(--paper);border:1px solid var(--line);padding:var(--node-top) clamp(12px,2.4vw,18px) 12px;cursor:pointer}
+.node[aria-pressed=true]{background:var(--soft);border-color:var(--ink);box-shadow:inset 3px 0 var(--ink)}.node:hover{border-color:var(--muted)}
+.node small,.node strong{display:block}.node .turn{font-size:.83rem;line-height:var(--caption-height)}
+.node strong{margin:.18rem 0 .26rem;font-size:1.04rem;font-weight:600;line-height:1.38;overflow-wrap:anywhere}
+.node.full-brief strong{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.buyer-prompt{font-size:1.04rem;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}.tree li.unvisited>.node{border-style:dashed}.previous{background:none;border:0;padding:0;color:var(--muted);font-size:.88rem;cursor:pointer;text-decoration:underline;text-underline-offset:.2em;margin-bottom:.5rem}
+details{margin:.35rem 0}summary{cursor:pointer;font-weight:500}details p{white-space:pre-wrap;overflow-wrap:anywhere;padding:.45rem 0}
+.stats{display:flex;flex-wrap:wrap;gap:.4rem 1.3rem}.stats span{font-weight:600}
+.metrics{width:100%;border-collapse:collapse;margin:.5rem 0 .8rem;font-size:.9rem;font-variant-numeric:tabular-nums}
+.metrics td,.metrics th{text-align:left;padding:.24rem .45rem;border-bottom:1px solid var(--line)}.metrics th:first-child,.metrics td:first-child{padding-left:0}
+.ci-track{display:block;position:relative;width:5rem;max-width:100%;height:3px;margin:.2rem 0 .25rem;background:var(--soft)}.ci-track i{display:block;position:absolute;height:3px;background:var(--mark)}
+.trace{border-left:2px solid var(--line);padding-left:.8rem;margin-bottom:.9rem}.trace ul,.trace ol{margin:.35rem 0;padding-left:1.35rem}.trace li{overflow-wrap:anywhere;margin:.25rem 0}.trace p{padding:.1rem 0}
+.back-to-tree{display:none}
+.reply-body{overflow-x:auto;overflow-wrap:anywhere;min-width:0}.reply-body p{white-space:normal}
+.reply-body table{border-collapse:collapse;margin:.6rem 0}.reply-body th,.reply-body td{border-bottom:1px solid var(--line);padding:.4rem;text-align:left;vertical-align:top}
+.reply-body pre{white-space:pre-wrap}.reply-body :is(h1,h2,h3,h4){font-size:1.06rem;margin:.8rem 0 .25rem;letter-spacing:normal}
+@media(max-width:820px){.layout{grid-template-columns:1fr}aside{position:static;max-height:none}nav{gap:.4rem .8rem}.metrics{font-size:.84rem}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media(max-width:820px){.back-to-tree{display:block;font-size:.88rem;margin-bottom:.5rem}}
+#report-loading{max-width:64rem;margin:3rem auto;padding:0 1.5rem;font:inherit}
+[hidden]{display:none!important}
+</style>
+<div id="report-loading" role="status"><p id="load-status">Loading report…</p><input id="report-file" type="file" accept=".json,application/json" aria-label="Choose report.json" hidden></div>
+<div id="report-content" hidden>
+<nav aria-label="Report sections"><b>brao</b><a id="return-report" hidden></a><a href="#overview">[ Search evidence ]</a><a href="#questions">[ Buyer questions ]</a></nav>
+<header><h1 id="title">Buyer dialogue funnel</h1>
+<p class="note" id="stage-note"></p>
+<div class="controls"><label>Provider and arm <select id="group"></select></label>
+<label><input id="show" type="checkbox"> Include unvisited questions</label>
+<span id="checkpoint" class="note"></span></div></header>
+<main><section id="page-test" hidden></section><section class="overview" id="overview"><h2 id="source-title">Company site in search sources</h2><p class="note" id="source-note"></p><div class="summary-rows" id="overview-rows"></div></section>
+<div class="layout"><section class="tree-wrap" id="questions"><h2>Buyer questions</h2>
+<p class="note" id="tree-guide"></p>
+<ul class="tree" id="tree"></ul></section><aside id="detail" aria-label="Selected question"></aside></div>
+</main></div>
+<script>
+{{PRODUCT_GRADES}}
+"use strict";
+function renderReport(data) {
+const searchModeLabel = mode => ({{SEARCH_MODE_LABELS}})[mode] ?? mode;
+const element = (tag, text, cls) => {
+  const e = document.createElement(tag);
+  if (text !== undefined) e.textContent = text;
+  if (cls) e.className = cls;
+  return e;
+};
+const group = document.getElementById("group"), show = document.getElementById("show");
+const tree = document.getElementById("tree"), detail = document.getElementById("detail");
+if (data.page_test) {
+  const test = data.page_test, panel = document.getElementById("page-test");
+  panel.hidden = false;
+  panel.append(element("h2", "Page A/B"), element("p", test.hypothesis));
+  const result = test.contrasts["original vs variant"];
+  if (result && result.change_pp != null) {
+    const interval = result.change_interval_pp.map(n => Number(n.toFixed(1))).join(" to ");
+    panel.append(element("p", `Final recommendation · B − A ${Number(result.change_pp.toFixed(1))} pp · ${result.confidence}% interval ${interval} pp`));
+  }
+  const table = element("table", undefined, "metrics");
+  table.createCaption().textContent = "Target pages read across all assigned scenarios";
+  const header = table.createTHead().insertRow();
+  for (const label of ["Page", "A · Original", "B · Variant"]) header.append(element("th", label));
+  const body = table.createTBody();
+  function coverageRow(label, cell) {
+    const row = body.insertRow();
+    row.append(element("th", label));
+    for (const arm of ["original", "variant"]) row.append(element("td", cell(test.coverage[arm])));
+  }
+  function rate(n, total, unknown) {
+    return n + "/" + total + (unknown ? " · " + unknown + " unknown" : "");
+  }
+  for (const url of Object.keys(test.pages)) {
+    coverageRow(url, c => rate(c.by_url[url].read, c.assigned, c.by_url[url].unknown));
+  }
+  if (Object.keys(test.pages).length > 1) {
+    coverageRow("At least one page", c => rate(c.any, c.assigned, c.unknown));
+    coverageRow("All target pages", c => rate(c.all, c.assigned, c.all_unknown));
+  }
+  panel.append(table);
+}
+const title = data.company + " · " + (data.stage === "control" ? "Full-brief control" : "Buyer dialogue funnel");
+document.title = document.getElementById("title").textContent = title;
+function stageName(stage) {
+  if(stage==="smoke" || stage.startsWith("smoke-")) return "Trial run (smoke)";
+  if(stage==="control") return "Preliminary control";
+  if(stage==="agreement") return "Main agreement study";
+  if(stage.startsWith("agreement-")) return "Scenario agreement";
+  if(stage.startsWith("scenarios-")) return "Scenario visibility";
+  if(stage.startsWith("orders-")) return "Independent requirement orders";
+  if(stage.startsWith("compare-modes-")) return "Buyer mode comparison";
+  if(stage.startsWith("list-order-")) return "Item order comparison";
+  if(stage.startsWith("scenario-page-")) return "Page A/B by scenario";
+  if(stage.startsWith("scenario-agreement-")) return "Agreement by scenario";
+  return stage;
+}
+document.getElementById("stage-note").textContent = stageName(data.stage) + ({
+  smoke:" · A short run on a subset of the study plan.",
+  control:" · Independent native replies to the original buyer brief."
+}[data.stage] || "") + (data.mention_method==="contextual" ? " · Mentions classified in context by the extractor." : "");
+const armName = {scripted:"Scripted buyer", adaptive:"Adaptive buyer"};
+data.groups.forEach((g,i) => {
+  const labels = [g.provider, g.model || "Model not recorded", armName[g.arm] || searchModeLabel(g.arm)];
+  if (g.box && g.box !== g.arm) labels.push(searchModeLabel(g.box));
+  if (g.scope) labels.push(g.scope);
+  const opt = element("option", labels.join(" / "));
+  opt.value = i; group.append(opt);
+});
+const params = new URLSearchParams(location.search);
+const initialGroup = data.groups.findIndex(g=>g.provider===params.get("provider") &&
+  (!params.has("arm") || g.arm===params.get("arm")) && (!params.has("scope") || g.scope===params.get("scope")));
+if(initialGroup>=0) group.value=initialGroup;
+show.checked=params.get("unvisited")==="1";
+let selected=params.get("question");
+const originStage=params.get("from");
+const hasOrigin=originStage && /^(smoke|agreement|(?:smoke|agreement|scenarios|orders|scenario-agreement|scenario-page|compare-modes|list-order)-[A-Za-z0-9_-]+)$/.test(originStage);
+const returnStage=hasOrigin ? originStage : data.study_stage;
+if(data.stage==="control" && returnStage){
+  const back=document.getElementById("return-report");
+  const url=new URL("../"+returnStage+"/funnel.html",location.href);
+  if(hasOrigin){
+    for(const [from,to] of [["provider","provider"],["fromArm","arm"],["fromScope","scope"],["fromQuestion","question"],["fromUnvisited","unvisited"]]){
+      if(params.has(from)) url.searchParams.set(to,params.get(from));
+    }
+  }
+  url.hash="overview";back.href=url.href;back.textContent=(hasOrigin?"← Back to ":"Open ")+stageName(returnStage);back.hidden=false;
+}
+function evidence(label, sha) {
+  const item = element("details");
+  const body=element("div",undefined,"reply-body");
+  if(data.reply_html?.[sha]) body.innerHTML=data.reply_html[sha];
+  else body.textContent=data.texts[sha] ?? "Saved reply unavailable.";
+  item.append(element("summary",label),body);
+  return item;
+}
+function countText(c) {
+  return (c.known ? c.yes+"/"+c.known : "No data")+(c.unknown ? " · "+c.unknown+" unknown" : "");
+}
+function questionText(n) {
+  const actual=new Set(n.answers.map(a=>a.ending?.question));
+  if(actual.size===1 && !actual.has(undefined) && !actual.has(null)) return [...actual][0];
+  return n.prompt;
+}
+function section(label) {
+  const item=element("details");
+  item.append(element("summary",label));
+  return item;
+}
+function routingChecks(ending) {
+  const list=element("ul");
+  list.setAttribute("aria-label","Comparison conditions on earlier replies");
+  for(const check of ending.conditions){
+    const result=check.met===true?"✓ Met":check.met===false?"✗ Unmet":"? Unknown";
+    const text=check.subject==="alternatives"
+      ? "At least "+check.min+" "+check.status+" alternative(s) · observed "+check.observed.length+
+        (check.observed.length?" ("+check.observed.join(", ")+")":"")
+      : check.name+" "+check.status+(check.turns.length?" · turn "+check.turns.join(", "):"");
+    list.append(element("li",result+" · "+text));
+  }
+  return list;
+}
+function urlLink(source) {
+  const text=source.url || "";
+  const span=element("span");
+  let url;
+  try {url=new URL(text);} catch {return element("span",text);}
+  if(!["http:","https:"].includes(url.protocol)) return element("span",text);
+  const link=element("a",text);link.href=url.href;link.target="_blank";link.rel="noopener noreferrer";
+  if(source.company) span.append(element("strong","Company · "));
+  span.append(link);
+  if(source.title) span.append(element("small"," · "+source.title));
+  return span;
+}
+function sourceList(title, rows) {
+  const item=section(title+" ("+rows.length+")"), list=element("ul");
+  rows.forEach(source=>{const li=element("li");li.append(urlLink(source));list.append(li);});
+  item.append(list);return item;
+}
+function trace(web,metrics) {
+  const detail=element("div",undefined,"trace");
+  if(!web){detail.append(element("p","Web evidence unavailable."));return detail;}
+  const actions=element("ol");
+  (web.actions || []).forEach(a=>{
+    const li=element("li");
+    if(a.query) li.append(element("span",a.kind+" · "+a.query));
+    else li.append(element("span",a.kind==="search" ? "Search query unavailable" : a.kind));
+    if(a.url) li.append(" · ",urlLink(a));
+    if(a.final_url && a.final_url!==a.url) li.append(" → ",urlLink({url:a.final_url}));
+    if(a.status) li.append(" · "+a.status);
+    if(a.error && a.error!==a.status) li.append(" · "+a.error);
+    actions.append(li);
+  });
+  if(actions.childElementCount) detail.append(actions);
+  else detail.append(element("p",web.signals?.searched===false ? "No recorded search or page request." : "Action details unavailable."));
+  if(web.search_calls?.length) {
+    const batches=section("Queries and sources by search call");
+    for(const b of web.search_calls) {
+      batches.append(element("p",b.queries.join("\n") || "Query text unavailable."));
+      if(metrics.source){
+        if(b.source_indices===null) batches.append(element("small","This call has no available source inventory."));
+        else batches.append(sourceList(b.queries.length>1?"Sources shared by these queries":"Sources for this call",b.source_indices.map(i=>web.sources?.[i]).filter(Boolean)));
+      }
+    }
+    detail.append(batches);
+  }
+  if(metrics.source){
+    if(web.sources?.length) detail.append(sourceList("Search sources",web.sources));
+    else detail.append(element("p",web.signals?.source == null ? "Search sources unavailable." : "No recorded search sources.","note"));
+  }
+  if(metrics.returned && web.returned_pages?.length) detail.append(sourceList(web.return_basis==="readable_text"?"Readable pages returned":"Provider-reported retrievals",web.returned_pages));
+  if(web.answer_links?.length) detail.append(sourceList(web.return_basis==="readable_text"?"Links in the answer":"Answer citations",web.answer_links));
+  const failures=Object.entries(web.errors || {});
+  if(failures.length) detail.append(element("p","Tool errors · "+failures.map(([e,n])=>e+" × "+n).join(" · "),"note"));
+  return detail;
+}
+function showMetrics(node,signals) {
+  const table=element("table",undefined,"metrics");
+  const header=table.insertRow();
+  ["Event","Observed / known",Number(data.confidence.toFixed(2))+"% interval"].forEach(l=>header.append(element("th",l)));
+  const {Recommended, Mentioned, ...ranks} = node.visibility_counts;
+  const metrics=[...Object.entries({Recommended, ...ranks, Mentioned}),...Object.entries(signals).map(([key,label])=>[label,node.web_counts[key]])];
+  for(const [label,c] of metrics){
+    const row=table.insertRow(), interval=element("td",c.interval_pct?c.interval_pct.map(v=>v.toFixed(1)).join("–")+"%":"—");
+    if(c.interval_pct){
+      const track=element("span",undefined,"ci-track"), bar=element("i");
+      track.setAttribute("aria-hidden","true");bar.style.left=c.interval_pct[0]+"%";bar.style.width=(c.interval_pct[1]-c.interval_pct[0])+"%";
+      track.append(bar);interval.append(track);
+    }
+    row.append(element("td",label),element("td",countText(c)),interval);
+  }
+  return table;
+}
+function inspect(n) {
+  selected=n.id;
+  const g=data.groups[Number(group.value)];
+  document.querySelectorAll("button.node").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.id===n.id)));
+  const controlLinks=document.querySelectorAll("a[data-control-question]");
+  if(controlLinks.length){
+    const url=new URL("../control/funnel.html",location.href);
+    url.searchParams.set("from",data.stage);url.searchParams.set("provider",g.provider);
+    url.searchParams.set("fromArm",g.arm);url.searchParams.set("fromQuestion",selected);
+    if(g.scope) url.searchParams.set("fromScope",g.scope);
+    if(show.checked) url.searchParams.set("fromUnvisited","1");
+    for(const link of controlLinks){
+      url.searchParams.set("question",link.dataset.controlQuestion);link.href=url.href;
+    }
+  }
+  const heading = element("h2",n.role);
+  const backToTree=element("a","↑ Back to buyer questions","back-to-tree");
+  backToTree.href="#questions";detail.replaceChildren(backToTree);
+  if(n.parent){
+    const parent=g.nodes.find(p=>p.id===n.parent);
+    const previous=element("button","↑ Previous question · Turn "+parent.turn,"previous");
+    previous.type="button";previous.onclick=()=>{inspect(parent);detail.querySelector("h2").focus();};
+    detail.append(previous);
+  }
+  heading.tabIndex=-1;
+  detail.append(heading,element("p",n.brief+" · Turn "+n.turn,"muted"),element("p",questionText(n),"buyer-prompt"));
+  const stats=element("div",undefined,"stats");
+  stats.append(element("span","Mentioned "+countText(n.visibility_counts.Mentioned)),element("span","Recommended "+n.recommendations+"/"+n.valid));
+  const unknownFirst=n.answers.filter(a=>a.first_mention===null).length;
+  detail.append(stats,element("p","First observed mention here in "+n.first_mentions+" replies."+
+    (unknownFirst?" First appearance unknown in "+unknownFirst+" replies.":"")+" "+
+    (n.company_named===null ? "Check the buyer’s wording in each saved reply." : n.company_named ? "The buyer had named "+data.company+" by this turn." : "The buyer had not named "+data.company+" by this turn."),"note"));
+  if (Object.keys(n.ranks).length) detail.append(element("p","Recommendation positions: "+Object.entries(n.ranks).map(([rank,count])=>"#"+rank+" × "+count).join(", ")));
+  detail.append(element("h3","Visibility and web evidence"),showMetrics(n,g.web_metrics),element("p",
+    "Each reply counts once. Recommendations use valid extractions. Missing web evidence is shown as unknown.","note"));
+  if (n.parent && !n.scope) {
+    detail.append(element("h3","Transition from the previous question"),
+      element("p",n.available ? n.answered_transitions+" of "+n.available+" preceding replies led to an answer here." : "No saved replies to the preceding question."),
+      element("p",n.admitted+" admitted or fixed · "+n.skipped+" skipped · "+n.unknown_decisions+" unknown decisions","note"),
+      element("p",n.attempted+" observed attempts · "+n.answered+" answered"+(n.unknown_attempts?" · "+n.unknown_attempts+" attempts unknown":""),"note"));
+    n.transitions.forEach(t=>{
+      const entry=element("details");
+      entry.append(element("summary","Round "+t.round+" · "+t.admission+" · "+(t.answered?"answered":t.attempted?"attempted":t.attempted===null?"attempt unknown":"no attempt")));
+      if(t.reason) entry.append(element("p",t.reason));
+      if(t.ending?.conditions) entry.append(routingChecks(t.ending));
+      entry.append(evidence("Previous reply",t.parent_blob)); detail.append(entry);
+    });
+  }
+  detail.append(element("h3","Provider replies"));
+  if (!n.answers.length) detail.append(element("p","No inspectable reply.","note"));
+  n.answers.forEach(a=>{
+    const entry=evidence("Round "+(a.repeat+1)+" · "+(a.mentioned===null?"mention unknown":a.mentioned?"mentioned":"no mention")+" · "+
+      (a.rank!==null?"recommendation #"+a.rank:a.extracted?"no recommendation":"extraction unknown"),a.answer_blob);
+    appendEntityEvidence(entry, a);
+    if(a.mention_evidence){
+      const conflict=a.mentioned===null && a.rank!==null && a.mention_evidence.role==="absent";
+      const prefix=conflict?"Conflicting extraction · marked absent and also recommended":"Mention classification · "+a.mention_evidence.role;
+      entry.querySelector(".reply-body").before(element("p",prefix+(a.mention_evidence.quote?" · “"+a.mention_evidence.quote+"”":""),"note"));
+    }
+    if (a.ending) entry.querySelector(".reply-body").before(element("p","Buyer asked: "+a.ending.question,"note"));
+    if (a.ending?.conditions) entry.querySelector(".reply-body").before(routingChecks(a.ending));
+    const web=section("Search queries, sources and page requests");
+    web.append(trace(data.web[a.run_key],g.web_metrics));entry.querySelector(".reply-body").before(web);
+    detail.append(entry);
+  });
+}
+function otherBoxLink(g,brief) {
+  const arm=g.arm==="bb" ? "wb" : "bb";
+  const index=data.groups.findIndex(other=>other.provider===g.provider && other.arm===arm && !other.scope);
+  const node=data.groups[index]?.nodes.find(n=>n.brief===brief && n.role==="Full brief" && n.answered);
+  if(!node) return null;
+  const b=element("button","View "+searchModeLabel(arm)+" full-brief replies →","box-link");
+  b.type="button";b.onclick=()=>{group.value=index;selected=node.id;render();detail.scrollIntoView();detail.querySelector("h2").focus({preventScroll:true});};
+  return b;
+}
+function fullBriefBreakdown(g,s,rows,key) {
+  const box=element("div",undefined,"stage-breakdown");
+  box.append(element("small",s.brief+" · Full brief · "+searchModeLabel("bb")));
+  const table=element("table");table.setAttribute("aria-label","Native full-brief replies by collection");
+  const header=table.createTHead().insertRow();
+  for(const label of ["Collection","Replies","Observed / known"]) header.append(element("th",label));
+  const body=table.createTBody();
+  for(const [scope,label] of [["Preliminary full-brief control","Preliminary control"],["Full brief",stageName(data.stage)],["Full brief including discovery","Total native replies"]]){
+    const part=rows.find(row=>row.brief===s.brief && row.scope===scope);
+    if(!part) continue;
+    const row=body.insertRow(), name=element("th",label);name.scope="row";
+    row.append(name,element("td",part.replies),element("td",countText(part.counts[key])));
+  }
+  box.append(table,element("small","Only the native provider answered the preliminary control."));
+  if(data.control_graph){
+    const link=element("a","View preliminary control replies →");
+    link.href="../control/funnel.html";link.dataset.controlQuestion=s.brief+"/control/1";box.append(link);
+  }
+  const other=otherBoxLink(g,s.brief);
+  if(other){
+    box.append(element("small","Each pair includes one reply from "+searchModeLabel("bb")+" and one from "+searchModeLabel("wb")+" to the same full brief."),other);
+  }
+  return box;
+}
+function showOverview(g) {
+  const overview=document.getElementById("overview-rows");
+  const key=g.web_metrics.source?"source":"linked";
+  document.getElementById("overview").hidden=!g.web_metrics[key];
+  if(!g.web_metrics[key]) return;
+  document.getElementById("source-title").textContent=g.web_metrics[key];
+  const basis=key==="linked"?"brao checks the source citations attached to the answer.":g.box==="wb"
+    ? "brao checks the URLs returned by the configured search service. A failed search can leave the result list unknown."
+    : "brao checks the source URLs the provider exposed. Missing source lists can leave the result unknown.";
+  document.getElementById("source-note").textContent=basis+" Counts show replies with a company URL / replies with known results. One dialogue can contribute several replies.";
+  const rows=data.summary.filter(s=>s.arm===g.arm && s.provider===g.provider && (!g.scope || s.scope===g.scope));
+  const combinedBriefs=new Set(rows.filter(s=>s.discovery_replies).map(s=>s.brief));
+  const wording={
+    "Full brief":data.stage==="control" ? "Full brief" : "Full brief · "+stageName(data.stage),
+    "Before buyer named company":"Dialogue · before the buyer named "+data.company,
+    "After buyer named company":"Dialogue · buyer had named "+data.company,
+    "Dialogue replies without buyer naming":"Dialogue · buyer had not named "+data.company
+  };
+  overview.replaceChildren();
+  for(const s of rows){
+    if(combinedBriefs.has(s.brief) && ["Full brief","Preliminary full-brief control"].includes(s.scope)) continue;
+    if(s.discovery_replies){
+      overview.append(fullBriefBreakdown(g,s,rows,key));
+      continue;
+    }
+    const p=element("p");
+    p.append(element("small",s.brief+" · "+(wording[s.scope] || s.scope)),element("strong",countText(s.counts[key])));
+    if(!g.scope && s.scope==="Full brief" && (g.arm==="bb" || g.arm==="wb")){
+      const other=otherBoxLink(g,s.brief);
+      if(other) p.append(other);
+    }
+    overview.append(p);
+  }
+  if(!overview.childElementCount)overview.append(element("p","No saved replies for this scope.","note"));
+}
+function render() {
+  const g=data.groups[Number(group.value)], children=new Map();
+  showOverview(g);
+  const byId=new Map(g.nodes.map(n=>[n.id,n]));
+  const visible=new Set();
+  g.nodes.forEach(n=>{
+    if (!show.checked && !n.answered && !n.attempted) return;
+    let id=n.id;
+    while(id && !visible.has(id)){visible.add(id);id=byId.get(id).parent;}
+  });
+  let levels=1;
+  for(const n of g.nodes){
+    if (!visible.has(n.id)) continue;
+    levels=Math.max(levels,n.turn-1);
+    if (!children.has(n.parent)) children.set(n.parent,[]);
+    children.get(n.parent).push(n);
+  }
+  tree.style.setProperty("--levels",levels);
+  document.getElementById("checkpoint").textContent=g.scope ? g.rounds+" saved dialogues in this selection" : (g.partial?"Partial checkpoint through round ":"Checkpoint through round ")+g.rounds;
+  document.getElementById("tree-guide").textContent=data.stage==="control"
+    ? "Select a full brief to read its independent replies."
+    : "Select a question to read the replies and inspect the search evidence."+
+      ([...children].some(([parent,next])=>parent && next.length>1)?" One reply can lead to several possible next questions.":"");
+  function draw(list, parent) {
+    for(const n of children.get(parent) || []){
+      const li=element("li",undefined,n.answered?"":"unvisited");
+      if(!parent && children.get(null).length>1){
+        li.append(element("p",n.brief+" · "+(n.role==="Full brief"?"Full-brief control":"Dialogue opening"),"path-label"));
+      }
+      const b=element("button",undefined,n.role==="Full brief"?"node full-brief":"node");
+      b.type="button"; b.dataset.id=n.id;b.setAttribute("aria-controls","detail");
+      b.append(element("small","Turn "+n.turn,"turn"),element("strong",questionText(n)),
+        element("small","Mentioned "+countText(n.visibility_counts.Mentioned)+" · Recommended "+n.recommendations+"/"+n.valid));
+      b.onclick=()=>{inspect(n);if(matchMedia("(max-width:820px)").matches)detail.scrollIntoView();};
+      li.append(b);list.append(li);
+      if(children.has(n.id)){
+        const ul=element("ul",undefined,"children");
+        li.append(ul);draw(ul,n.id);
+      }
+    }
+  }
+  tree.replaceChildren(); draw(tree,null);
+  const first=visible.has(selected)?byId.get(selected):g.nodes.find(n=>visible.has(n.id));
+  if(first) inspect(first);
+  else detail.replaceChildren(element("p","No observed questions in this arm.","note"));
+}
+group.onchange=show.onchange=render;
+render();
+}
+{{REPORT_LOADER}}
+</script>
+</html>

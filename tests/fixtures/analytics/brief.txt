@@ -1,0 +1,1 @@
+Which analytics products should a small security team look at? Our logs must stay in the EU. We ingest about 50 GB per day. Our analysts sign in through Okta. Given those requirements, which products would you recommend?

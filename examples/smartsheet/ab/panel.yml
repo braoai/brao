@@ -1,0 +1,45 @@
+version: '0.1'
+name: smartsheet-manual-workflow-ab-140
+seed: 42
+category:
+  id: smartsheet_options
+  name: Collaborative spreadsheet-style work management tools
+  entities: ../entities.yml
+answer:
+  k: 3
+  extractor_prompt: ../prompts/shortlist_extractor.md
+provider_config: ../providers.yml
+models:
+- assistant: anthropic/claude-sonnet-5-5
+  reasoning: high
+  buyer: anthropic/claude-sonnet-5-5
+  extractor: openai/gpt-6-luna
+  verifier: openai/gpt-6-luna
+requirements: ./requirements.yaml
+intents:
+  n: 2
+  split:
+    train: 0.5
+    holdout: 0.5
+  frozen:
+    path: ./intents.jsonl
+    sha256: 53e4ea81ca3bf0eab6aa9e7c6a68ef6fb3e88cb9af8f64a37c7b1cbae1ba9f37
+design:
+  repeats: {}
+  pilot:
+    intents: 1
+    repeats: 6
+    split: train
+reliability:
+  max_splits: 262144
+  batch_size: 1024
+budget:
+  pricing: ../../pricing.yaml
+  usd_total: 30
+  confirm_above_usd: 0
+storage:
+  url: sqlite:///../../../runs/smartsheet/page-test/study.db
+  blobs: ../../../runs/smartsheet/page-test/blobs
+report:
+  out: ../../../runs/smartsheet/page-test/reports
+telemetry: false

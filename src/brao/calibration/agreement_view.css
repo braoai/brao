@@ -1,0 +1,20 @@
+.graybox-report #report-scope {margin-bottom:20px}
+.graybox-report #report-scope select {max-width:100%;margin-left:5px}
+.graybox-report #report-scope label {max-width:100%}
+.ag-grid {border-collapse:collapse;text-align:left;width:100%;font-size:15px;line-height:1.35}
+.ag-grid th,.ag-grid td {border-bottom:1px solid var(--rule);padding:14px 14px 14px 0;vertical-align:top}
+.ag-grid thead th {font-size:13px;font-weight:550;color:var(--muted);padding-block:10px}
+.ag-grid tr th:first-child {width:29%;font-weight:550}
+.ag-grid .ag-pick {padding:0;text-align:left;background:none;border:0;color:var(--a);font-weight:550;font-size:15px}
+.ag-pick:hover {text-decoration:underline}
+.ag-grid small {font-size:13px;display:block;margin-top:3px;color:var(--muted);font-weight:400}
+.ag-grid strong {font-weight:600;font-size:18px;letter-spacing:-.03em}
+.ag-grid .verdict {font-weight:500;font-size:15px}
+.ag-scroll {overflow:auto}
+.ag-summary {margin:14px 0;display:flex;flex-wrap:wrap;gap:16px 54px;border-block:1px solid var(--rule);padding:17px 0}
+.ag-summary strong {font-size:23px;letter-spacing:-.04em;display:block;font-weight:600}
+.ag-summary span,.ag-note {font-size:13px;color:var(--muted)}
+.ag-note {line-height:1.5;margin:10px 0 0}
+.ag-heading {margin:30px 0 8px}
+#paths-title {margin:0}
+@media (max-width:800px){.ag-grid{min-width:715px}.ag-summary{gap:10px 28px}.ag-summary strong{font-size:19px}}

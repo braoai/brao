@@ -1,0 +1,29 @@
+schema:
+  product: {type: string, description: "Full product name including its publisher when given."}
+
+entities:
+  splunk_es:
+    product: ["Splunk Enterprise Security", "Splunk", "Splunk ES"]
+    domains: ["splunk.com"]
+  microsoft_sentinel:
+    product: ["Microsoft Sentinel", "Azure Sentinel", "Sentinel"]
+    url_patterns: ["microsoft.com/*microsoft-sentinel*", "azure.microsoft.com/*microsoft-sentinel*", "learn.microsoft.com/*/azure/sentinel*"]
+  sentinelone:
+    product: ["SentinelOne Singularity Platform", "SentinelOne", "SentinelOne Singularity", "Singularity Platform"]
+    domains: ["sentinelone.com"]
+  google_secops:
+    product: ["Google Security Operations", "Google SecOps", "Chronicle", "Google Chronicle"]
+    domains: ["chronicle.security"]
+    url_patterns: ["cloud.google.com/security/products/security-operations*", "cloud.google.com/chronicle*"]
+  elastic_security:
+    product: ["Elastic Security", "Elastic"]
+    url_patterns: ["elastic.co/security*", "elastic.co/*/security*"]
+  ibm_qradar:
+    product: ["IBM QRadar", "QRadar"]
+    url_patterns: ["ibm.com/*qradar*"]
+  exabeam:
+    product: ["Exabeam (incl. LogRhythm)", "Exabeam", "Exabeam New-Scale", "LogRhythm"]
+    domains: ["exabeam.com", "logrhythm.com"]
+  wazuh:
+    product: ["Wazuh"]
+    domains: ["wazuh.com"]

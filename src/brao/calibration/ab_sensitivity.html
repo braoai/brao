@@ -1,0 +1,25 @@
+<details id="sensitivity" open hidden>
+  <summary>Sensitivity to simulation bias <span id="bias-scope"></span></summary>
+  <p class="bias-intro">How much of the change could carry over to native search? Only graybox tested the edited pages.</p>
+  <div class="bias-grid">
+    <div>
+      <label class="bias-heading" for="bias-change"><span id="bias-prompt"></span> <output id="bias-value" for="bias-change"></output></label>
+      <input type="range" min="0" max="35" step="0.1" value="10" id="bias-change" class="bias-change">
+      <div class="bias-axis"><span>0 pp · Same bias on A and B</span><span id="bias-max"></span></div>
+      <div class="bias-presets" id="bias-presets" role="group" aria-label="Example assumptions"></div>
+    </div>
+    <div aria-live="polite">
+      <p class="bias-heading">Implied native change under this assumption</p>
+      <div class="bias-effect"><strong id="bias-est"></strong><span id="bias-interval"></span></div>
+      <div class="bias-plot" aria-hidden="true"><i id="bias-zero"></i><i id="bias-ci"></i><i id="bias-dot"></i></div>
+      <div class="bias-axis" aria-hidden="true"><span id="bias-left"></span><span>0</span><span id="bias-right"></span></div>
+      <p id="bias-state"></p>
+    </div>
+  </div>
+  <div class="bias-cutoffs">
+    <p><b id="bias-first"></b><span id="bias-first-label"></span></p>
+    <p><b id="bias-second"></b><span id="bias-second-label"></span></p>
+  </div>
+  <p class="bias-note">The slider assumes a change in the graybox minus native gap from A to B. The gap on A alone cannot tell us this change. The interval holds the assumption fixed.
+     <a href="https://doi.org/10.1002/sim.9550" rel="noopener noreferrer" target="_blank">Method adapted from Dahabreh et al.</a></p>
+</details>

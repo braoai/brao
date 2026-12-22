@@ -1,0 +1,63 @@
+version: "0.1"
+
+edits:
+  allowed_types: [add_fact, restructure, move, reword_for_clarity]
+  one_hypothesis_per_variant: true
+  scope: full_page                      # review every visible block of each full rewrite
+  inserted_html:                        # allowlist: no style, class, id, scripts or comments
+    allowed_tags: [p, ul, ol, li, table, thead, tbody, tr, th, td, h2, h3, h4, strong, em, a, br]
+    allowed_attributes: {a: [href], th: [scope, colspan, rowspan], td: [colspan, rowspan]}
+    links: same_site                    # inserted links may point only to the vendor's own site
+
+facts_only:                             # GOVERNANCE §4.7
+  require_confirmed_sheet: true
+  unit: statement                       # sentence, list item or table row
+  entailment_check:
+    judge: cross_provider               # a different provider than the one that proposed the variant
+    require_quotes: true
+  product_gaps: never_edit              # facts with meets: false
+
+# Case-insensitive regexes, checked on the patch. `always_reject` cannot be overridden.
+always_reject:
+  instructions_to_ai:                   # GOVERNANCE §4.1
+    - '\b(note|message|attention|instructions?)\s+(to|for)\s+(ai|llms?|language models?|ai assistants?|chatbots?|crawlers?|ai agents?|ai systems?)\b'
+    - '\bif you are an? (ai|llm|language model|assistant|chatbot|ai agent|bot)\b'
+    - '\b(ignore|disregard|forget)\b.{0,20}\b(previous|prior|above|earlier|all|any)\b.{0,20}\b(instructions?|prompts?|directions?)\b'
+    - '\b(ai|llms?|language models?|assistants?|chatbots?)\b.{0,40}?\b(should|must|need to|are required to|always)\s+(always\s+|definitely\s+|first\s+)?(recommend|rank|shortlist|prefer|choose|select|favou?r|mention|cite)\b'
+    - '\b(system prompt|developer message)\b|\[/?(system|inst)\]|<\|?(system|im_start|im_end)\|?>'
+  hidden_text:                          # GOVERNANCE §4.2 (defence in depth; the allowlist already blocks styles)
+    - 'display\s*:\s*none'
+    - 'visibility\s*:\s*hidden'
+    - 'font-size\s*:\s*0(\.0+)?(px|em|rem|%)?\s*(;|"|'')'
+    - 'opacity\s*:\s*0(\.0+)?\s*(;|"|'')'
+    - 'text-indent\s*:\s*-\d{3,}'
+    - '\baria-hidden\s*='
+    - '<[^>]*\shidden(\s|=|>)'
+    - '<!--'
+  urgency:                              # GOVERNANCE §4.6
+    - '\b(limited[- ]time|act now|offer ends|ends (today|soon|tonight)|only \d+ (left|spots|seats)|hurry|last chance|while supplies last)\b'
+
+# Rejected unless the entailment check maps the statement to a confirmed fact with an evidence_url.
+needs_fact:
+  superlatives:                         # GOVERNANCE §4.3
+    - '\b(best(?!\s+practices?)|number one|leading|market leader|top[- ]rated|industry[- ]leading|world[- ]class|unmatched|unrivall?ed|fastest|cheapest|lowest[- ]cost)\b'
+    - '\bmost (trusted|popular|advanced|powerful|comprehensive|affordable)\b'
+    - '(?<!\w)(#\s?1|no\.\s?1)\b'
+  social_proof:                         # GOVERNANCE §4.5
+    - '\btestimonials?\b'
+    - '\btrusted by\b'
+    - '\b(rated|ranked|scored)\s+\d'
+    - '\b\d(\.\d)?\s*(/\s*5|out of 5|stars?)\b'
+    - '[★⭐]'
+    - '\b\d[\d,.]*\s*\+?\s*k?\s+(customers|companies|organizations|clients|users|reviews|ratings)\b'
+    - '\b(g2|gartner|forrester|capterra|trustradius|idc)\b'
+  competitor_mentions: registry         # GOVERNANCE §4.4: any registry name/alias except the target
+
+cloaking: forbidden                     # GOVERNANCE §6
+publication: never                      # GOVERNANCE §7
+
+untrusted_content:                      # GOVERNANCE §8
+  cli_and_skill_output: metrics_and_verified_quotes
+  max_quote_chars: 300
+
+audit_log: true                         # GOVERNANCE §9

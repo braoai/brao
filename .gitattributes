@@ -1,0 +1,2 @@
+# Text files keep LF everywhere: prompt contents are hashed (config/hashing.py).
+* text=auto eol=lf

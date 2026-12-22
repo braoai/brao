@@ -1,0 +1,61 @@
+# Optional page experiments (`brao check propose / brao study test`) for a vendor.
+# Paths are relative to this file. Replace <placeholders> before a live run.
+version: "0.1"
+
+check:
+  name: <vendor_id>-pricing
+  seed: 7
+  panel: ./panel.yml
+  governance: ./governance.yaml
+
+target:
+  vendor: <vendor_id>                   # must exist in entities.yml
+  # For one named release across several pages replace url with hypothesis: hypotheses/team.yml.
+  url: https://<vendor-domain>/pricing
+  crawl: {same_site_depth: 1, max_pages: 10}   # for site(v*,q) and placement gaps (§14.4)
+
+# After named review with brao check facts confirm, point to the selected evidence sheet.
+# facts: {sheet: ./confirmed.yml}
+
+cases:
+  n: 16                                 # drawn (seeded) from the frozen panel cases
+  # ids: [g001, g002]                 # optional exact case IDs; set n to their count
+  filter: null                          # optional ICP focus, e.g. {region: [EU, UK], requirements: [eu_residency]}
+  split: {dev: 0.5, test: 0.5}          # dev: diagnosis + proposal; test: experiment (§15.0)
+
+measurement:                            # black box: real provider agents (§1)
+  providers: [anthropic, openai]
+  repeats: 10                           # total answers per case/provider, cycling through frozen wordings
+
+diagnosis:                              # white box, observational (§14), dev intents
+  providers: auto                       # select providers automatically
+  repeats: 10
+  reference_competitors: 3              # §14.3
+  extractor_precision_min: 0.80         # §14.6 [example]
+
+experiment:                             # pre-flight test (§15), test intents
+  providers: [anthropic, openai] # choose which buyers screen the rewrites
+  max_variants: 3                       # the user decides how many variants to test (no fixed cap)
+  fork: first_exposure                  # §15.2
+  mode: screen                          # implemented mode; confirm is planned
+  min_exposed_prefixes: {screen: 100, confirm: 250}   # §15.8 [example]
+  low_exposure_threshold: 0.20          # §15.9 [example]
+  forced_exposure_scenario: false       # if true: reported separately, labelled as a scenario
+  familywise_alpha: 0.10                # screen uses simultaneous bounds across variants and providers
+  permutations: 10000                   # planned confirmation analysis
+  bootstrap: {B: 2000, cluster: intent} # planned confirmation analysis
+
+budget:
+  pricing: ../pricing.yaml
+  usd_total: 150                        # hard cap [example]; `--dry-run` prints the estimate per stage
+  confirm_above_usd: 5
+
+storage:
+  url: sqlite:///../../runs/brao.db     # the study's shared database
+  blobs: ../../runs/blobs
+
+report:
+  out: ../../runs/analytics/checks/          # A/B report in ab/<hypothesis-id>/
+  formats: [md, html, json]
+
+telemetry: false

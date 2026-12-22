@@ -1,0 +1,8 @@
+groups:
+  work_orders:
+  - id: workflow
+    text: Browser editing by hand
+    check: Can coordinators update a shared list manually in a browser?
+  - id: tracker_40k
+    text: 40,000 editable rows
+    check: Does one editable table hold 40,000 rows and ten columns?

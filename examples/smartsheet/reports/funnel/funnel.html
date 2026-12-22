@@ -1,0 +1,2818 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Dialogue funnel · brao</title>
+<style>
+:root {
+  --paper:#f8f8f7; --ink:#191819; --muted:#605d60; --rule:#d7d3d4; --soft:#eeecec;
+  --a:#28594f; --b:#794762; --a-tint:#eaf1ee; --b-tint:#f3edf0; --white:#fff;
+  color-scheme:light; font-family:Inter,"Helvetica Neue",Arial,sans-serif; color:var(--ink);
+  background:var(--paper); font-variant-numeric:tabular-nums;
+}
+* {box-sizing:border-box}
+html {scroll-behavior:smooth}
+body {margin:0;line-height:1.46}
+button,select,input {font:inherit;color:inherit}
+button,select,summary {cursor:pointer}
+button:focus-visible,select:focus-visible,summary:focus-visible,a:focus-visible,input:focus-visible {
+  outline:3px solid #2867aa;outline-offset:3px
+}
+button:disabled {opacity:.5;cursor:default}
+a {color:inherit;text-underline-offset:.18em}
+h1,h2,h3,p {margin:0}
+h1 {letter-spacing:-.055em;font-size:clamp(34px,4vw,53px);font-weight:590;line-height:1.08}
+h2 {font-size:clamp(21px,2vw,27px);letter-spacing:-.04em;font-weight:590;line-height:1.18}
+h3 {font-size:1.04rem;letter-spacing:-.02em}
+.frame {max-width:1300px;margin:auto;padding:0 clamp(18px,5vw,76px)}
+.nav {display:flex;align-items:center;gap:22px;min-height:57px;border-bottom:1px solid var(--rule)}
+.brand {font-weight:710;font-size:22px;letter-spacing:-.075em;margin-right:auto}
+.text-btn {border:0;background:none;padding:2px 0;text-underline-offset:.22em}
+.text-btn:hover,.text-btn.under {text-decoration:underline}
+.source-count {white-space:nowrap;padding:0}
+.citation-sources {margin:14px 0 0;padding-left:1.5em}
+.citation-sources li+li {margin-top:12px}
+.citation-link {overflow-wrap:anywhere}
+.nav .text-btn,.quiet {font-size:13px}
+.title {padding:36px 0 27px}
+.meta {margin-top:9px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 9px;font-size:14px}
+.meta span+span::before {content:"·";margin-right:9px}
+.section-row {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:13px}
+.controls {display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.path-grid {display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.path {min-width:0;display:flex;flex-direction:column;border:1px solid var(--rule);border-top:3px solid var(--color);background:var(--white);padding:15px 19px 12px}
+.a {--color:var(--a);--tint:var(--a-tint)}
+.b {--color:var(--b);--tint:var(--b-tint)}
+.path-heading {display:flex;gap:9px;align-items:center;margin-bottom:7px}
+.side-label {display:inline-flex;align-items:center;justify-content:center;width:23px;height:23px;border-radius:4px;background:var(--tint);color:var(--color);font-weight:700;font-size:14px;flex:none}
+.label,.hint,.path-count,.small {font-size:13px;color:var(--muted)}
+.label {font-weight:550}
+.path select {width:100%;font-size:clamp(16px,1.75vw,21px);letter-spacing:-.025em;font-weight:580;border:0;border-bottom:1px solid var(--rule);border-radius:0;padding:3px 24px 6px 0;background-color:var(--white)}
+.selected-prompt {font-size:14px;color:#444043;line-height:1.4;margin:8px 0}
+.path-foot {display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:8px}
+.path-next {margin-top:14px;padding-left:12px;border-left:2px solid var(--rule)}
+.path-next label {display:block;margin-bottom:3px}
+.path-next select {font-size:16px;padding-bottom:5px}
+.remaining {font-size:13px;color:var(--muted);margin-top:6px}
+.hint {margin-top:8px}
+.outline {font-size:13px;background:transparent;border:1px solid var(--rule);border-radius:5px;padding:5px 10px}
+.outline:hover {border-color:var(--ink);background:var(--soft)}
+.section {margin-top:30px}
+.seg {display:inline-flex;border:1px solid #c7c2c4;border-radius:6px;padding:2px;background:#eeecec}
+.seg button {font-size:13px;border:0;border-radius:4px;background:transparent;padding:5px 11px}
+.seg button[aria-pressed=true] {background:var(--ink);color:white}
+.seg select {color:var(--ink);background:transparent;border:0;border-radius:4px;padding:5px 6px;font:inherit;font-size:13px;max-width:20rem}
+.seg select[data-active=true],.metric-tabs:has(select[data-active=true]) + .metric-compact{color:white;background:var(--ink);color-scheme:dark}
+.metric-compact{display:none}
+@media(max-width:580px){.metric-tabs{display:none}.metric-compact{display:inline-block;max-width:100%}}
+.confidence {border:1px solid var(--rule);font-size:13px;padding:6px;background:transparent;border-radius:5px}
+.funnel {width:100%;border-collapse:collapse;table-layout:fixed}
+.funnel col:first-child {width:18%}.funnel col:nth-child(2),.funnel col:nth-child(3) {width:26%}
+.funnel th,.funnel td {text-align:left;vertical-align:middle;border-bottom:1px solid var(--rule)}
+.funnel thead th {padding:8px 10px 8px 0;color:var(--muted);font-size:13px;font-weight:550;vertical-align:bottom;border-top:1px solid var(--rule)}
+.funnel thead th.a,.funnel thead th.b {color:var(--color)}
+.funnel tbody th,.funnel td {padding:10px 12px 10px 0;vertical-align:top}
+.funnel tbody th {font-size:15px;font-weight:570;line-height:1.25}
+.step-sub {display:block;font-size:12px;color:var(--muted);font-weight:400;margin-top:4px}
+.funnel .closing-policy {display:block;margin:4px 0 0}
+.value {background:none;border:0;padding:0;text-align:left;display:block}
+.value:hover .rate,.value:hover .rate-detail {text-decoration:underline;text-underline-offset:3px}
+.rate {font-size:21px;letter-spacing:-.045em;font-weight:600;line-height:1.2}
+.rate-detail {color:var(--muted);font-size:12px;display:block;margin-top:2px}
+.ci {display:block;color:var(--muted);font-size:12px;margin-top:1px}
+.delta-top {display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.delta {font-weight:600;font-size:17px;white-space:nowrap;letter-spacing:-.035em}
+.axis {position:relative;display:inline-block;width:82px;height:12px;flex-shrink:0}
+.axis::before,.axis::after {content:"";position:absolute;background:#c8c2c4}
+.axis::before {height:1px;width:100%;top:6px;left:0}
+.axis::after {height:12px;width:1px;top:0;left:50%}
+.axis i {position:absolute;top:4px;height:4px;background:#7a7278;border-radius:2px;z-index:1}
+.axis b {position:absolute;top:2px;height:8px;background:var(--ink);min-width:2px;z-index:2;border-radius:2px}
+.final-row {background:#eeeded}
+.funnel .final-row th {padding-left:8px}
+.shared-note {color:var(--muted);font-size:13px}
+.funnel tr[data-turn]:focus {outline:2px solid var(--muted);outline-offset:-2px}
+.rule-preview {margin:6px 0 0;padding:5px 7px;text-align:left;font-size:12px}
+.rule-totals {display:flex;gap:9px 20px;flex-wrap:wrap;margin:14px 0}
+.rule-totals strong {display:block;font-size:20px}.rule-totals span{font-size:13px}
+.rule-list {padding-left:0;list-style:none;margin:5px 0 12px}
+.rule-list li {padding:4px 0;font-size:14px}
+.rule-list b {margin-right:5px}.met{color:#245b4c}.unmet{color:#814260}.unsure{color:#635417}
+.funnel-footer {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px 20px;padding:16px 0 4px}
+.funnel-footer p {margin:0}.funnel-footer button {justify-self:end;white-space:nowrap}
+.dropdown {display:inline-flex;align-items:center;gap:7px;margin-top:8px;padding:4px 8px;background:var(--paper);border:1px solid var(--rule);border-radius:5px;font-size:13px;font-weight:500;text-align:left}
+.dropdown::after {content:"";width:6px;height:6px;flex:none;border-right:1.5px solid;border-bottom:1.5px solid;transform:translateY(-2px) rotate(45deg)}
+.dropdown[aria-expanded=true]::after {transform:translateY(2px) rotate(225deg)}
+.funnel .dropdown {display:flex;width:fit-content}
+.detail-heading {color:var(--muted);background:var(--soft)}
+.funnel .detail-heading th,.funnel .detail-heading td {font-size:12px;font-weight:550;vertical-align:bottom}
+.funnel .detail-label {font-size:14px;font-weight:550}
+.detail-value {font-variant-numeric:tabular-nums;font-size:15px}
+.reply-markdown {min-width:0;overflow-x:auto;overflow-wrap:anywhere;line-height:1.55}
+.reply-markdown :is(p,ol,ul,blockquote,pre,table){margin:.55rem 0}.reply-markdown li p{margin:.2rem 0}
+.reply-markdown :is(h1,h2,h3,h4,h5,h6){font-size:1.05rem;line-height:1.3;margin:1.1rem 0 .3rem;font-weight:650;letter-spacing:-.02em}
+.reply-markdown table{border-collapse:collapse;font-size:.9rem}.reply-markdown th,.reply-markdown td{border-bottom:1px solid var(--rule);text-align:left;vertical-align:top;padding:5px 9px 5px 0}
+.reply-markdown blockquote{border-left:2px solid var(--rule);padding-left:10px}.reply-markdown pre{white-space:pre-wrap}
+.sort-label{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+@media(max-width:580px){.funnel-footer{grid-template-columns:1fr;padding-top:12px}.funnel-footer button{justify-self:start}.patterns .section-row{align-items:start}.patterns .controls{flex-wrap:wrap}.dropdown{display:flex}}
+.closing-quote {margin:10px 0;padding-left:10px;border-left:2px solid var(--rule)}
+.closing-quote:empty {display:none}
+.footnote {font-size:12px;color:var(--muted);line-height:1.48;margin:5px 0}
+.patterns {border-top:1px solid var(--rule);padding-top:20px;margin:24px 0 45px}
+.patterns-list {list-style:none;padding:0;margin:9px 0}
+.patterns-list li {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:14px;padding:9px 0;border-bottom:1px solid var(--rule)}
+.patterns-list small {display:block;color:var(--muted);font-size:12px}
+.pattern-paths {min-width:0}
+.pattern-link {display:block;width:fit-content;max-width:100%;text-decoration:none}
+.pattern-link>* {display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pattern-scope {font-size:15px;font-weight:550;text-decoration:underline;text-decoration-thickness:1px;text-decoration-color:var(--rule);text-underline-offset:.2em}
+.pattern-link:hover .pattern-scope,.pattern-link:focus-visible .pattern-scope {text-decoration-color:currentColor}
+.pattern-stats {text-align:right}
+.empty {padding:12px 0;color:var(--muted);font-size:14px}
+dialog {border:1px solid #bbb4b7;border-radius:9px;background:var(--paper);color:var(--ink);padding:0;width:min(780px,94vw);max-height:88vh}
+dialog::backdrop {background:rgb(26 22 25 / .32)}
+.dialog-head {display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;background:var(--paper);border-bottom:1px solid var(--rule);padding:14px 20px;z-index:2}
+.dialog-head h2 {font-size:21px}
+.dialog-body {padding:17px 20px 25px}
+.dialog-body p+p,.dialog-body p+details {margin-top:10px}
+.dialog-body h3 {margin:16px 0 5px}
+.dialog-body label {font-size:14px}
+.dialog-body select,.dialog-body input {max-width:100%;border:1px solid var(--rule);padding:5px 7px;border-radius:4px;background:white}
+.dialog-body pre {white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.52 Inter,"Helvetica Neue",Arial,sans-serif;margin:0}
+.dialog-body .code {font:13px/1.55 ui-monospace,Menlo,monospace;background:var(--soft);padding:12px;border-radius:5px}
+.receipt {border-bottom:1px solid var(--rule);padding:6px 0}
+.receipt summary {display:list-item;font-size:14px;padding:3px 0;font-weight:540}
+.receipt[open] {padding-bottom:16px}
+.receipt details {margin-top:10px}
+.dialog-tools {display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0}
+.plain-list {padding-left:20px}.plain-list li {margin:.35em 0}
+.collection-series {margin-top:10px;font-size:14px;max-width:44rem}
+.collection-series table {border-collapse:collapse;width:100%;margin-top:8px}
+.collection-series th,.collection-series td {padding:6px 8px;border-bottom:1px solid var(--rule);text-align:right}
+.collection-series th {color:var(--muted);font-size:13px;font-weight:550;overflow-wrap:anywhere}
+.collection-series th:first-child,.collection-series td:first-child {text-align:left;padding-left:0}
+.compare-note {color:#575057;font-size:13px;margin:4px 0 8px}
+.sr-only {position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+[hidden] {display:none!important}
+@media(max-width:780px) {
+ .axis {width:53px}.funnel col:first-child {width:16%}.funnel col:nth-child(2),.funnel col:nth-child(3){width:27%}
+ .funnel .rate {font-size:18px}.delta {font-size:15px}.path {padding:12px}
+}
+@media(max-width:600px) {
+ .frame {padding-inline:14px}.nav {min-height:48px;gap:13px}.title {padding:24px 0 19px}
+ .path-grid {gap:7px}.path {padding:9px 8px}.path select {font-size:15px;white-space:normal}
+ .selected-prompt {font-size:12px}.path-heading {gap:4px}.path-count,.path-foot button,.path-next label,.remaining {font-size:12px}
+ .section {margin-top:23px}.section-row {gap:7px}.controls {gap:6px}
+ .funnel,.funnel tbody {display:block}.funnel thead,.funnel colgroup {display:none}
+ .funnel tr {display:grid;grid-template-columns:1fr 1fr;gap:6px 8px;border-top:1px solid var(--rule);padding:9px 4px}
+ .funnel tbody th,.funnel td {border:0;padding:0;min-width:0}.funnel tbody th {grid-column:1/-1}
+ .step-sub {display:inline;margin-left:7px}.funnel .final-row th {padding:0}
+ .funnel .detail-heading td {display:none}
+ .sample-cell::before {content:attr(data-side);font-size:11px;display:block;color:var(--color);font-weight:650}
+ .delta-cell,.shared-cell {grid-column:1/-1}.delta-cell {border-top:1px dotted var(--rule)!important}
+ .delta-top,.delta-cell .ci {display:inline-flex;margin:3px 7px 0 0}
+ .patterns-list li {grid-template-columns:minmax(0,1fr);gap:4px}
+ .pattern-stats {text-align:left}
+ .dialog-body,.dialog-head {padding-inline:13px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.comparison-evidence{display:block;margin:4px 0;font-size:12px}.comparison-evidence>summary{text-decoration:underline;cursor:pointer}.rule-list li{overflow-wrap:anywhere}
+
+.route-inventory{margin-bottom:20px}.route-inventory select{margin:8px 0}
+.route-breakdown{width:100%;border-collapse:collapse;font-size:.88rem}
+.route-breakdown th,.route-breakdown td{text-align:left;padding:6px;border-bottom:1px solid var(--rule)}
+.route-details>summary,.route-inventory>details>summary{cursor:pointer;font-weight:550}
+.scenario-pages{display:flex;gap:22px;border-bottom:1px solid var(--rule);margin:0 0 22px}
+.scenario-pages a{padding:7px 0;color:var(--muted);text-decoration:none;border-bottom:2px solid transparent}
+.scenario-pages a[aria-current=page]{color:var(--ink);border-color:var(--ink);font-weight:600}
+.route-card .path-heading{display:block}.route-card .path-heading>span{display:block;margin-bottom:3px}
+.scenario-outline{margin:6px 0 12px;padding:0;list-style:none}
+.scenario-outline li{position:relative;padding-left:17px;font-size:14px;line-height:1.55}
+.scenario-outline li+li{padding-top:4px}
+.scenario-outline li:before{content:"";position:absolute;left:2px;top:.62em;width:5px;height:5px;background:var(--color);border-radius:50%}
+.scenario-outline li+li:before{top:calc(.62em + 4px)}
+.scenario-outline li:not(:last-child):after{content:"";position:absolute;left:4px;top:calc(.62em + 5px);bottom:-.8em;width:1px;background:var(--rule)}
+.scenario-outline .last-question>span:first-child{font-weight:620}
+.scenario-outline .last-question:before{box-shadow:0 0 0 2px var(--tint)}
+.closing-label{border-radius:3px;padding-inline:3px;background:#e8edeb;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.closing-note{display:inline-block;margin-left:8px;padding:1px 5px;border-radius:3px;background:var(--soft);color:var(--muted);font-size:11px;font-weight:450;white-space:nowrap}
+.pinned-branch{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:8px;font-size:13px;color:var(--ink)}
+.pinned-branch button{text-decoration:underline}
+.branch-pin{display:inline-flex;vertical-align:middle;align-items:center;justify-content:center;min-width:28px;min-height:28px;margin-left:5px;padding:3px;border:0;border-radius:4px;background:transparent;color:var(--muted);cursor:pointer}
+.branch-pin svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.branch-pin[aria-pressed=true]{background:var(--a-tint);color:var(--a)}.branch-pin[aria-pressed=true] svg{fill:currentColor}
+.branch-pin:hover{background:var(--soft)}
+.route-card{padding:12px 16px}.single-view .path-grid{grid-template-columns:minmax(0,1fr)}
+.single-view .funnel col:first-child{width:37%}.single-view .funnel col:nth-child(2){width:22%}
+.single-view .funnel col:nth-child(3){width:auto}
+.single-view .rate,.route-card button.rate{border:0;background:transparent;padding:0}
+.scenario-report .rate{border:0;background:none;text-align:left;padding:0}.scenario-report .rate:hover{text-decoration:underline}
+.scenario-report .route-details{font-size:13px;color:var(--muted)}.scenario-report .route-details summary{display:inline list-item}
+.scenario-report .final-row{background:#e8edeb;border-top:2px solid #72837b}
+.scenario-report .funnel .final-row>th{box-shadow:inset 3px 0 0 #477063;padding-left:12px;color:var(--ink);font-weight:680}
+.share-sort{border:0;background:transparent;color:inherit;padding:0;font:inherit}
+.share-sort:hover{text-decoration:underline;text-underline-offset:.2em}
+.scenario-report .funnel td:has(.route-details){padding-top:2px}
+@media(max-width:600px){.single-view .funnel tr{grid-template-columns:1fr 2fr}.scenario-report .path-grid{grid-template-columns:1fr}.scenario-report .funnel td:has(.route-details){grid-column:1/-1}}
+@media(max-width:600px){.funnel .route-breakdown tr{display:table-row}.funnel .route-breakdown th,.funnel .route-breakdown td{display:table-cell}.funnel td:has(.route-details){grid-column:1/-1}}
+#verification {margin:16px 0 6px;padding:12px 0;border-bottom:1px solid var(--rule)}
+#verification>summary {font-weight:650;cursor:pointer}
+.graybox-report .route-card h3{font-size:clamp(17px,1.75vw,21px)}
+.graybox-report .receipt summary,.graybox-report .plain-list li{overflow-wrap:anywhere}
+.graybox-report .dialog-body .route-breakdown td,.graybox-report .route-details .route-breakdown td{white-space:nowrap}
+.graybox-report .route-breakdown th{font-weight:500;overflow-wrap:anywhere}
+.graybox-report #verification-results{margin-top:10px}
+.graybox-report .route-details .route-breakdown{margin-top:6px}
+@media(max-width:600px){.graybox-report .funnel .route-breakdown tr{padding:0}.graybox-report .route-details .route-breakdown th,.graybox-report .route-details .route-breakdown td{padding:6px 6px 6px 0}}
+#report-loading{max-width:64rem;margin:3rem auto;padding:0 1.5rem;font:inherit}
+
+.enumeration-report .patterns{border-top:0;margin-top:0}
+.enumeration-report .scenario-outline li{overflow-wrap:anywhere}
+.enumeration-report .scenario-outline .last-question>:first-child{font-weight:inherit}
+.step-picker{position:relative;display:inline-flex;align-items:center;gap:7px;max-width:100%;margin-left:-3px;padding:0 4px 0 3px;border-radius:3px}
+.step-picker:after{content:"";flex:none;width:6px;height:6px;border:solid var(--muted);border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg)}
+.step-picker:hover,.step-picker:focus-within{background:var(--soft)}
+.step-picker:focus-within{outline:2px solid #2867aa;outline-offset:1px}
+.step-picker select{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0}
+.compare-finding{display:block;width:fit-content;margin-top:3px;font-size:13px}
+
+#primary-comparisons {border-block:1px solid var(--rule);padding:12px 0;margin-bottom:20px}
+#primary-comparisons summary {font-weight:600}
+#primary-comparisons .hint {margin:8px 0 0}
+.primary-scroll {overflow:auto;max-height:26rem;margin-top:8px}
+.primary-scroll table {border-collapse:collapse;width:100%;font-size:14px;text-align:left}
+.primary-scroll th {position:sticky;top:0;background:var(--paper);color:var(--muted)}
+.primary-scroll th,.primary-scroll td {padding:9px 14px 9px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+.primary-scroll td {min-width:8rem}
+.primary-note {color:var(--a);font-weight:600;font-size:13px;margin-top:6px}
+
+#discover {
+  padding: 0 0 32px;
+}
+.dx-modes {
+  display: inline-flex;
+  margin: 12px 0 17px;
+}
+.dx-modes button {
+  min-height: 34px;
+  padding: 4px 14px;
+}
+.dx-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 18px;
+  align-items: end;
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: 18px;
+}
+.dx-field {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.dx-field select {
+  max-width: 100%;
+  font-size: 14px;
+}
+.dx-intro {
+  margin: 19px 0 13px;
+}
+.dx-intro h3 {
+  margin: 0 0 5px;
+}
+.dx-field input[type="number"] {
+  font: inherit;
+  font-size: 14px;
+  width: 7rem;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  padding: 4px;
+  background: var(--paper);
+  color: var(--ink);
+}
+.dx-table-wrap {
+  overflow-x: auto;
+  max-width: 100%;
+  margin: 7px 0 12px;
+}
+.dx-table {
+  width: 100%;
+  border-collapse: collapse;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+.dx-table th,
+.dx-table td {
+  border-bottom: 1px solid var(--rule);
+  text-align: left;
+  padding: 10px 12px 10px 0;
+  vertical-align: top;
+}
+.dx-table th {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+.dx-table tbody th {
+  color: var(--ink);
+  font-size: 15px;
+}
+.dx-table .measure {
+  font-weight: 600;
+  white-space: nowrap;
+}
+.dx-table .small {
+  display: block;
+  line-height: 1.35;
+  margin: 2px 0;
+  color: var(--muted);
+}
+.dx-table details summary,
+.dx-method summary {
+  cursor: pointer;
+}
+.dx-table details summary {
+  color: var(--muted);
+  font-size: 13px;
+}
+.dx-table .grade-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px 12px;
+  margin: 6px 0;
+}
+.dx-table .grade-links button,
+.dx-table td > button {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.dx-table .dx-branch {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 3px;
+}
+.dx-empty {
+  padding: 18px 0;
+  border-top: 1px solid var(--rule);
+}
+.dx-foot {
+  margin: 10px 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.dx-method {
+  margin: 14px 0;
+}
+@media (max-width: 670px) {
+  .dx-table {
+    min-width: 560px;
+  }
+  .dx-filters {
+    gap: 9px 12px;
+  }
+  .dx-field {
+    max-width: 100%;
+  }
+  .scenario-pages {
+    flex-wrap: wrap;
+    gap: 3px 15px;
+  }
+  .dx-table-wrap {
+    overscroll-behavior-x: contain;
+  }
+}
+
+.dx-extra {
+  font-size: 13px;
+  color: var(--muted);
+  max-width: 100%;
+}
+.dx-extra summary {
+  cursor: pointer;
+  padding: 7px 0;
+}
+.dx-extra-body {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.dx-extra[open] {
+  flex-basis: 100%;
+}
+.dx-extra[open] .dx-extra-body {
+  padding: 3px 0 7px;
+}
+.dx-overview {
+  margin: 18px 0 23px;
+}
+.dx-overview h3,
+.dx-pair-heading {
+  margin: 0 0 5px;
+}
+.dx-overview .dx-table {
+  width: 100%;
+  min-width: max-content;
+}
+.dx-overview .dx-table th,
+.dx-overview .dx-table td {
+  width: auto;
+  padding: 8px 10px;
+  text-align: right;
+  white-space: nowrap;
+}
+.dx-overview .dx-table th:first-child,
+.dx-overview .dx-table td:first-child {
+  text-align: left;
+  padding-left: 0;
+}
+.dx-overview .dx-col-pick {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-radius: 4px;
+  padding: 3px 5px;
+}
+.dx-overview .dx-col-pick:hover,
+.dx-overview .dx-col-pick:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.dx-overview .dx-selected-col {
+  background: var(--soft, #f0efed);
+}
+.dx-overview .dx-col-pick[aria-pressed="true"] {
+  background: var(--ink, #211f1f);
+  color: var(--paper, #fff);
+}
+.dx-overview td.dx-selected-col {
+  font-weight: 650;
+}
+.dx-table.dx-facts-by-reply {
+  table-layout: fixed;
+}
+.dx-facts-by-reply th[scope="row"] {
+  font-weight: 500;
+}
+.dx-facts-by-reply thead small {
+  font-weight: 400;
+}
+@media (max-width: 670px) {
+  .dx-table.dx-facts-by-reply {
+    min-width: 21rem;
+  }
+  .dx-table.dx-facts-by-reply:has(th:nth-child(4)) {
+    min-width: 29rem;
+  }
+}
+
+</style>
+</head>
+<body>
+<div id="report-loading" role="status"><p id="load-status">Loading report…</p><input id="report-file" type="file" accept=".json,application/json" aria-label="Choose report.json" hidden></div>
+<div class="frame" id="report-content" hidden>
+<nav class="nav" aria-label="Report information"><span class="brand">brao</span><button class="text-btn" id="brief">Buyer brief</button><button class="text-btn" id="method">Method &amp; data</button></nav>
+<main>
+<header class="title"><h1 id="title">Dialogue funnel</h1><p class="meta" id="meta"></p></header>
+<details hidden id="primary-comparisons"></details>
+<nav id="scenario-pages" class="scenario-pages" aria-label="Report views" hidden><a id="single-link" href="#view=scenario">Scenario funnel</a><a id="compare-link" href="#view=compare">Compare scenarios</a><a id="discover-link" href="#view=discovery">Autodiscovery</a></nav>
+<section id="scenario-paths" aria-labelledby="paths-title">
+<div id="report-scope" class="controls" hidden></div>
+<div class="section-row" id="paths-heading"><h2 id="paths-title">Compare buyer paths</h2><button class="outline" id="swap">Swap paths</button></div>
+<div class="path-grid" id="paths"></div>
+<p class="hint" id="path-hint"></p>
+</section>
+<section class="section" aria-labelledby="funnel-title" id="comparison">
+<div class="section-row" id="answers-heading"><h2 id="funnel-title">Answer by answer</h2><div class="controls" id="funnel-controls">
+<div class="seg metric-tabs" role="group" aria-label="Funnel metric"><button id="metric-r" type="button">Recommended</button><select id="metric-rank" aria-label="Shortlist position" hidden><option value="" disabled selected>Hits@k</option></select><button id="metric-m" type="button">Mentioned</button><select id="metric-check" aria-label="Verification" hidden><option value="" disabled selected>Verification</option></select><select id="metric-web" aria-label="Web evidence"><option value="" disabled selected>Web evidence</option></select></div>
+<select id="metric-compact" class="metric-compact confidence" aria-label="Funnel metric"></select>
+<label class="sr-only" for="level">Simultaneous confidence level</label><select id="level" class="confidence"><option value="90">90% interval</option><option value="95">95% interval</option></select>
+</div></div>
+<table class="funnel" aria-label="Visibility by answer and buyer path"><colgroup><col><col><col><col></colgroup><thead><tr id="table-head"></tr></thead><tbody id="closing-rows" aria-label="Observed closing questions" hidden></tbody><tbody id="rank-rows" aria-label="Answer outcomes"></tbody></table>
+
+<details id="verification" open hidden><summary>Verification</summary><div id="verification-results"></div></details>
+<div class="funnel-footer"><p class="footnote" id="rate-note"></p><button class="outline" id="follow">Plan more dialogues</button></div>
+
+</section>
+<section id="discover" aria-labelledby="discover-title" hidden>
+  <div class="section-row">
+    <h2 id="discover-title">Autodiscovery</h2>
+    <button class="outline" type="button" id="dx-export">Export table · JSON</button>
+  </div>
+  <div class="dx-modes seg" id="discovery-tabs" role="group" aria-label="Autodiscovery findings">
+    <button type="button" id="dx-events">Conversion events</button
+    ><button type="button" id="dx-facts">Verifications</button>
+  </div>
+  <div class="dx-filters" id="dx-filters"></div>
+  <div class="dx-intro" id="dx-intro"></div>
+  <div id="dx-list" aria-live="polite"></div>
+  <details class="dx-method">
+    <summary>How to read these comparisons</summary>
+    <p id="dx-method" class="small"></p>
+  </details>
+</section>
+
+</main></div>
+<dialog id="dialog" aria-labelledby="dialog-title"><div class="dialog-head"><h2 id="dialog-title"></h2><button class="outline" id="close">Close</button></div><div class="dialog-body" id="dialog-body"></div></dialog>
+<script>
+"use strict";
+function renderReport(data) {
+const searchModeLabel = mode => ({"bb": "bb (native search)"})[mode] ?? mode;
+const buyerModeLabel = mode => mode === "adaptive" || mode === "scripted"
+  ? mode + " buyer" : "Buyer mode not recorded";
+// Match rank_metrics.rank_hit. A missing competitor above the seller can
+// change its exact position while leaving a wider top-k cutoff certain.
+function productHit(recommended, reply, k) {
+  const reviewed = reply?.reviewed_metrics?.["hits@" + k];
+  if (typeof reviewed === "boolean") return reviewed;
+  if (recommended === false) return false;
+  if (recommended !== true) return null;
+  if (Number.isInteger(reply?.rank) && reply.rank > 0) return reply.rank <= k;
+  const bounds = reply?.rank_bounds;
+  if (!Array.isArray(bounds) || bounds.length !== 2 || !bounds.every(Number.isInteger)) return null;
+  const [lo, hi] = bounds;
+  if (lo < 1 || hi < lo) return null;
+  return hi <= k ? true : lo > k ? false : null;
+}
+
+// The rate counts every assigned check. Accuracy has a smaller denominator
+// whenever an answer is missing, ambiguous or does not state the fact.
+function verificationBreakdown({assigned, comparable, matched}) {
+  return comparable + "/" + assigned + " comparable" +
+    (comparable ? " · " + matched + "/" + comparable + " matched" : "");
+}
+
+function productNotes(reply) {
+  const notes = [];
+  if (reply?.rank) notes.push("Recommendation rank " + reply.rank);
+  else if (reply?.rank_bounds) notes.push("Possible ranks " + reply.rank_bounds.join(" to "));
+  else if (reply?.rank_issue) notes.push("Rank unknown");
+  if (reply?.competitor_issue) notes.push("Incomplete competitor list");
+  return notes;
+}
+
+// Each row is an extractor claim. Only the validated seller grade determines
+// the metric. Render names and quotes as plain text in every report viewer.
+function appendEntityEvidence(parent, reply) {
+  const evidence = reply?.mention_evidence;
+  if (!evidence?.entities?.length && !evidence?.entities_missing) return;
+  const panel = document.createElement("details");
+  function line(tag, text) {
+    const node = document.createElement(tag);
+    node.textContent = text;
+    panel.append(node);
+  }
+  line("summary", "Entity evidence" + (evidence.entities?.length ? " · " + evidence.entities.length : ""));
+  if (evidence.entities_missing) line("p", "The saved entity evidence is unavailable in this report.");
+  if (evidence.pool_repaired) line("p", "A later extraction supplied the competitor list.");
+  for (const row of evidence.entities || []) {
+    const label = typeof row.name === "string" ? row.name : "";
+    const name = row.canonical || label || "Unnamed product";
+    const status = row.reviewed_issue ? "Reviewed · " + evidence.role.replaceAll("_", " ")
+      : row.issue ? "Unresolved · " + row.issue.replaceAll("_", " ")
+      : row.id ? "Registry ID · " + row.id : "Measured product";
+    line("h4", name + " · " + status);
+    if (row.match_method === "fallback") {
+      const lookup = row.issue ? "Fallback attempted" : "Fallback match";
+      line("p", lookup + " · " + row.match_fields.join(", "));
+    }
+    if (row.issue && row.candidate_ids?.length) line("p", "Candidate IDs · " + row.candidate_ids.join(", "));
+    const role = typeof row.role === "string" ? row.role.replaceAll("_", " ") : "unknown";
+    const rank = Number.isInteger(row.rank) && row.rank > 0 ? " · rank " + row.rank : "";
+    line("p", "Extractor · " + (label && name !== label ? label + " · " : "") + role + rank);
+    if (row.rank_issue) line("p", "Rank · " + row.rank_issue.replaceAll("_", " "));
+    for (const [field, value] of Object.entries(row.attributes || {})) {
+      line("p", field + " · " + (typeof value === "string" ? value : value == null ? "unknown" : JSON.stringify(value)));
+    }
+    if (row.quote) line("blockquote", (Number.isInteger(row.source) ? "[" + row.source + "] " : "") + row.quote);
+  }
+  parent.append(panel);
+}
+
+// The answer view keeps its original citation and fact rows. Page diagnostics
+// remain in the portable JSON for report verification and report extractor.
+if (data.verification?.rules) {
+  const saved = data.verification;
+  const rules = {};
+  for (const [id, rule] of Object.entries(saved.rules)) {
+    if (!rule.scope || rule.scope[0] === "answer" || isCitation(rule)) rules[id] = rule;
+  }
+  const visible = rows => rows?.filter(row => Object.hasOwn(rules, row.rule));
+  data = {...data, verification: {...saved, rules, rows: visible(saved.rows), cases: visible(saved.cases),
+    by_scenario: Object.fromEntries(Object.entries(saved.by_scenario || {}).map(([id, rows]) => [id, visible(rows)]))}};
+}
+const $ = (id) => document.getElementById(id);
+function el(tag, text, cls) {
+  const n = document.createElement(tag);
+  if (text != null) n.textContent = text;
+  if (cls) n.className = cls;
+  return n;
+}
+function option(value, text) {
+  const n = el("option", text);
+  n.value = value;
+  return n;
+}
+function button(text, action, cls = "text-btn") {
+  const n = el("button", text, cls);
+  n.type = "button";
+  n.onclick = action;
+  return n;
+}
+function details(title) {
+  const n = el("details");
+  n.append(el("summary", title));
+  return n;
+}
+function modal(title) {
+  $("dialog-title").textContent = title;
+  $("dialog-body").replaceChildren();
+  if (!$("dialog").open) $("dialog").showModal();
+  return $("dialog-body");
+}
+const stepName = (k) => (k === "final" ? "Final answer" : "Answer " + k);
+const number = (n) =>
+  new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 }).format(n);
+const pct = (n, total) => (total ? number((100 * n) / total) + "%" : "—");
+const interval = (v, unit) => (v ? v.map(number).join(" to ") + unit : "—");
+const percentRange = (v) => (v ? v.map(number).join("–") + "%" : "—");
+
+function setupMetricPicker(labels, webLabels, onSelect) {
+  const rank = $("metric-rank"), web = $("metric-web"), compact = $("metric-compact");
+  const verify=$("metric-check");
+  const checks=Object.keys(labels).filter(key=>key.startsWith("verification:"));
+  verify.hidden=!checks.length;
+  const ranks = Object.keys(labels).filter(key => key.startsWith("hits@"));
+  const keys = ["recommended", ...ranks, "mentioned", ...checks, ...Object.keys(webLabels)]
+    .filter(key => Object.hasOwn(labels, key));
+  for (const key of keys) {
+    compact.add(option(key, labels[key]));
+    if (checks.includes(key)) verify.add(option(key,labels[key]));
+    if (key.startsWith("hits@")) rank.add(option(key, labels[key]));
+    if (Object.hasOwn(webLabels, key)) web.add(option(key, labels[key]));
+  }
+  rank.hidden = !ranks.length;
+  web.hidden = !Object.keys(webLabels).length;
+  $("metric-r").onclick = () => onSelect("recommended");
+  $("metric-m").onclick = () => onSelect("mentioned");
+  for (const select of [web, rank, verify, compact]) select.onchange = event => onSelect(event.target.value);
+  return metric => {
+    $("metric-r").setAttribute("aria-pressed", metric === "recommended");
+    $("metric-m").setAttribute("aria-pressed", metric === "mentioned");
+    const ranked = metric.startsWith("hits@"), webEvent = Object.hasOwn(webLabels, metric);
+    rank.value = ranked ? metric : "";
+    rank.dataset.active = String(ranked);
+    verify.value = checks.includes(metric) ? metric : "";
+    verify.dataset.active=String(checks.includes(metric));
+    web.value = webEvent ? metric : "";
+    web.dataset.active = String(webEvent);
+    compact.value = metric;
+  };
+}
+
+const gradeLabels = {
+  match: "Correct", mismatch: "Incorrect", not_stated: "Not stated",
+  ambiguous: "Ambiguous", not_exposed: "Module not presented", technical_unknown: "Technical unknown"
+};
+const readLabels = { module_answer: "Module answer", final_answer: "Final answer", each_answer: "Every reply" };
+function isCitation(rule) {
+  return rule?.type === "citations" || (rule?.type === "sources" && rule.scope?.[0] === "linked");
+}
+function checkGrade(rule, status) {
+  if (isCitation(rule)) {
+    if (status === "match") return "Cited";
+    if (status === "mismatch") return "Not cited";
+  }
+  return gradeLabels[status];
+}
+function citationLink(url) {
+  const link = el("a", url, "citation-link");
+  if (/^https?:\/\//i.test(url)) {
+    link.href = url;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+  }
+  return link;
+}
+function citationEvidence(box, grade) {
+  for (const url of grade.matched_urls || [])
+    box.append(el("small", "Cited page", "small"), citationLink(url));
+}
+function referenceLabel(rule, prefix = "", cls = "small") {
+  if (!isCitation(rule)) return el("small", prefix + referenceText(rule), cls);
+  const label = el("small", prefix, cls);
+  const n = rule.any_of.length;
+  const count = n + (n === 1 ? " source" : " sources");
+  const open = button(count, () => {
+    const body = modal("Expected sources · " + factName(rule));
+    body.append(el("p", n === 1 ? "A link to this page counts as a citation." :
+      "A link to any one of these pages counts as a citation.", "small"));
+    const list = el("ol", null, "citation-sources");
+    for (const url of rule.any_of) {
+      const item = el("li");
+      item.append(citationLink(url));
+      list.append(item);
+    }
+    body.append(list);
+  }, "text-btn under source-count");
+  open.setAttribute("aria-haspopup", "dialog");
+  open.setAttribute("aria-label", "View " + count + " for " + factName(rule));
+  label.append(open);
+  return label;
+}
+function recordText(fields) {
+  function describe(value) {
+    if (value == null) return "unspecified";
+    if (typeof value === "object") return value.all;
+    if (typeof value === "number" && Number.isSafeInteger(value)) return number(value);
+    return String(value);
+  }
+  const entries = Object.entries(fields);
+  if (entries.length === 1 && entries[0][0] === "fact") return describe(entries[0][1]);
+  return entries.map(([name, value]) => name.replaceAll("_", " ") + " = " + describe(value)).join(" · ");
+}
+function referenceText(rule) {
+  const x = rule.expected;
+  if (rule.module === "record") return recordText(x);
+  if (rule.module === "field") {
+    if (Object.hasOwn(x, "const")) return JSON.stringify(x.const);
+    const terms = [];
+    if (x.enum) terms.push("one of " + x.enum.map(v => JSON.stringify(v)).join(", "));
+    for (const [key, symbol] of [["minimum","≥"], ["maximum","≤"], ["exclusiveMinimum",">"], ["exclusiveMaximum","<"]]) {
+      if (Object.hasOwn(x, key)) terms.push(symbol + " " + x[key]);
+    }
+    if (Object.hasOwn(x, "minLength")) terms.push("at least " + x.minLength + " characters");
+    if (Object.hasOwn(x, "maxLength")) terms.push("at most " + x.maxLength + " characters");
+    return terms.length ? terms.join(" · ") : (x.format || x.type) + " value";
+  }
+  if (rule.module !== "price") return x.value + " " + x.unit;
+  return [x.amount + " " + x.currency, x.per && (x.per.value + " " + x.per.unit), x.period].filter(Boolean).join(" / ");
+}
+
+function showNormalization(box, grade) {
+  for (const [i, step] of (grade.normalization || []).entries()) {
+    if (step.selection) {
+      const raw = recordText(step.raw), value = recordText(step.normalized);
+      const label = {other_context:"Other context", qualified:"Qualified", no_value:"No value"}[step.selection] || "Observed";
+      box.append(el("p", label + " · " + (raw === value ? raw : raw + " → " + value)));
+      const claim = grade.claims?.[i];
+      const quotes = new Set();
+      for (const part of [claim?.subject, ...Object.values(claim?.fields || {})]) {
+        for (const item of [part, ...(part?.headers || [])]) {
+          if (item?.quote) quotes.add(item.ref + " · “" + item.quote + "”");
+        }
+      }
+      for (const quote of quotes) box.append(el("blockquote", quote));
+      continue;
+    }
+    const raw = String(step.raw);
+    const value = step.normalized == null ? "Unresolved" : String(step.normalized);
+    box.append(el("p", "Observed · " + (raw === value ? raw : raw + " → " + value)));
+  }
+}
+
+function formattedReply(blob, fallback) {
+  const box = el("div", null, "reply-markdown");
+  const markup = data.reply_html?.[blob];
+  if (!markup || typeof HTMLTemplateElement === "undefined") {
+    box.textContent = data.texts[blob] || fallback || "Reply unavailable";
+    return box;
+  }
+  // A local file picker can also load a report supplied by someone else.
+  const template = document.createElement("template");
+  template.innerHTML = markup;
+  const tags = new Set("p br hr em strong blockquote ol ul li pre code h1 h2 h3 h4 h5 h6 table thead tbody tr th td a".split(" "));
+  function copy(parent, node) {
+    if (node.nodeType === 3) { parent.append(node.textContent); return; }
+    if (!tags.has(node.localName)) return;
+    const child = el(node.localName);
+    if (node.localName === "a" && /^https?:\/\//i.test(node.getAttribute("href") || "")) {
+      child.href = node.getAttribute("href");
+      if (node.title) child.title = node.title;
+    }
+    if (node.localName === "ol" && node.hasAttribute("start")) child.start = node.start;
+    for (const nested of node.childNodes) copy(child, nested);
+    parent.append(child);
+  }
+  for (const node of template.content.childNodes) copy(box, node);
+  return box;
+}
+
+// Render the rule and the recorded decision without consulting a live registry.
+function groupRuleText({groups, unknown_groups} = {}) {
+  if (groups && typeof groups === "object" && !Array.isArray(groups)) {
+    return Object.entries(groups).map(([field, rule]) => {
+      if (Array.isArray(rule)) return "Eligible " + field + " values · " + rule.join(", ") + ".";
+      if (rule === "same") return "Require the same " + field + " as the seller.";
+      return "Require a different " + field + " from the seller. " +
+        (unknown_groups === "keep" ? "Keep" : "Exclude") + " options with unknown " + field + ".";
+    }).join(" ");
+  }
+  if (groups === "other") return "Exclude the seller's group. Keep rivals with an unknown group.";
+  if (groups === "same") return "Only rivals in the seller's group qualify.";
+  if (Array.isArray(groups)) return "Eligible groups: " + groups.join(", ") + ".";
+  return "";
+}
+
+function groupEvidence(check) {
+  const reasons = {
+    same_group: "same group as the seller",
+    different_group: "different group from the seller",
+    group_not_listed: "group outside the allowed list",
+    unknown_group: "unknown group",
+  };
+  const lines = [];
+  if (check.pool_complete === false) {
+    const turns = check.incomplete_turns || [];
+    const label = turns.length === 1 ? "Answer " : "Answers ";
+    lines.push("Incomplete rival list" + (turns.length ? " · " + label + turns.join(", ") : "") +
+      (check.met === true ? " · Verified rivals meet the minimum." : " · Minimum unresolved."));
+  }
+  for (const {name, group} of check.inferred_groups || []) {
+    lines.push(name + " · Group from alias · " + group);
+  }
+  if (check.field_checks) {
+    for (const {name, field, group, reason} of check.field_checks) {
+      lines.push(name + " · " + field + " · " + (group || "unknown") + " · " +
+        (reason ? "Excluded · " + (reasons[reason] || reason) : "Passed"));
+    }
+    return lines;
+  }
+  for (const {name, group, reason} of check.excluded || []) {
+    lines.push(name + " · Excluded · " + (reasons[reason] || reason) + (group ? " (" + group + ")" : ""));
+  }
+  for (const name of check.ungrouped || []) lines.push(name + " · Eligible · unknown group");
+  return lines;
+}
+
+// All primary intervals come from the frozen report. The live selectors only find exact matches.
+const plannedResults = (() => {
+  const plan = data.primary;
+  if (!plan) return null;
+  const panel = document.getElementById("primary-comparisons");
+  const tag = (name, text, cls) => {
+    const node = document.createElement(name);
+    if (text != null) node.textContent = text;
+    if (cls) node.className = cls;
+    return node;
+  };
+  const n = plan.complete_repeats;
+  const unit = "repeats per assignment";
+  const progress = (plan.target ? n + "/" + plan.target : n) + " " + unit;
+  const fixed = plan.method === "fixed";
+  const confidence = plan.confidence + "% " + (fixed ? "CI" : "confidence sequence");
+  const label = key => data.design?.scenario_labels?.[key] ||
+    key.split(",").map(token => token.replaceAll("_", " ")).join(" → ");
+  const metric = key => key[0].toUpperCase() + key.slice(1);
+  const number = x => Math.abs(x) < 0.05 ? "0" : (x > 0 ? "+" : "−") + Number(Math.abs(x).toFixed(1));
+  const range = (bounds, outward = false) => {
+    if (!bounds) return "Pending";
+    const [x,y] = bounds;
+    if (!outward && x === y) return number(x) + " pp";
+    return number(outward ? Math.floor(10*x)/10 : x) + " to " +
+      number(outward ? Math.ceil(10*y)/10 : y) + " pp";
+  };
+  const cell = (node, title, detail) => {
+    node.append(tag("strong", title), tag("div", detail, "ci"));
+  };
+  panel.hidden = false;
+  panel.open = plan.family_size <= 3;
+  panel.append(tag("summary", "Primary comparisons · " + plan.family_size + " · " + progress));
+  const approach = fixed ? "Fixed sample" : "Sequential";
+  const precision = plan.half_width_pp ?
+    " · ±" + plan.half_width_pp + " pp " + (plan.precision_reached ? "reached" : "target") : "";
+  panel.append(tag("p", approach + " · " + plan.sampling + " · " + plan.confidence +
+    "% family confidence · Bonferroni" + precision, "hint"));
+  if (plan.status === "pending") panel.append(tag("p", fixed ?
+    "The primary interval will appear at the fixed target. Earlier differences are descriptive." :
+    "Waiting for a complete block.", "hint"));
+  const wrap = tag("div", null, "primary-scroll");
+  const table = tag("table");
+  const header = table.createTHead().insertRow();
+  for (const name of ["Event", "A", "B", "A − B", confidence]) header.append(tag("th", name));
+  const body = table.createTBody();
+  for (const p of plan.comparisons) {
+    const row = body.insertRow();
+    const turn = p.turn === "final" ? "Final answer" : "Answer " + p.turn;
+    cell(row.insertCell(), metric(p.metric), turn + (p.scope === "openings" ? " · openings" : ""));
+    for (const side of ["a", "b"]) {
+      const arm = p["arm_" + side];
+      const count = arm.yes + "/" + arm.scheduled + (arm.unknown ? " · " + arm.unknown + " unknown" : "");
+      cell(row.insertCell(), label(p[side]), count);
+    }
+    row.insertCell().textContent = range(p.observed_pp);
+    const method = {newcombe:"Newcombe · approximate", normal_mixture:"Normal mixture", hoeffding:"Hoeffding"};
+    cell(row.insertCell(), range(p.interval_pp,true), method[p.interval_method]);
+  }
+  wrap.append(table);
+  panel.append(wrap, tag("p", "These comparisons use complete blocks and the original assignments. " +
+    "The funnel and Autodiscovery also show exploratory intervals. Unknown outcomes allow either value.", "hint"));
+  const fingerprint = keys => JSON.stringify([...keys].sort());
+  return (a, b, step, event, level) => {
+    const left = fingerprint(a), right = fingerprint(b);
+    for (const p of plan.comparisons) {
+      if (p.metric !== event || p.turn !== String(step) || Number(level) !== plan.confidence) continue;
+      const x = fingerprint(p.left), y = fingerprint(p.right);
+      const reverse = x === right && y === left;
+      if (!reverse && !(x === left && y === right)) continue;
+      const bounds = p.interval_pp;
+      const note = bounds ? confidence + " " + range(reverse ? [-bounds[1],-bounds[0]] : bounds, true)
+        : "pending · " + progress;
+      return tag("div", "Primary · " + note, "primary-note");
+    }
+  };
+})();
+
+// Display the aggregates and original receipts included in the offline scenario report.
+const verificationReceipts = new Map();
+let exportDiscovery = null;
+const allCases = "@all";
+
+function indexVerificationReceipts() {
+  for (const item of data.verification?.rows || []) {
+    const key = item.rule + "/" + item.read;
+    if (!verificationReceipts.has(key)) verificationReceipts.set(key, new Map());
+    const dialogues = verificationReceipts.get(key);
+    if (!dialogues.has(item.dialogue_id)) dialogues.set(item.dialogue_id, []);
+    dialogues.get(item.dialogue_id).push(item);
+  }
+}
+function receiptsForCheck(key, read, ids) {
+  const index = verificationReceipts.get(key + "/" + read);
+  return index ? ids.flatMap((id) => index.get(id) || []) : [];
+}
+function factName(rule) {
+  return (rule.field || rule.name).replaceAll("_", " ");
+}
+function caseLabel(rule) {
+  if (rule.owner === "@study") return "Study";
+  return overview.step_labels[rule.owner] || rule.owner.replaceAll("_", " ");
+}
+function blankTable(headers, title) {
+  const wrap = el("div", null, "dx-table-wrap");
+  const table = el("table", null, "dx-table");
+  table.setAttribute("aria-label", title);
+  const head = table.createTHead().insertRow();
+  for (const title of headers) {
+    const th = el("th", title);
+    th.scope = "col";
+    head.append(th);
+  }
+  wrap.append(table);
+  return { wrap, head, body: table.createTBody() };
+}
+function openGrade(key, read, ids, grade) {
+  const rule = data.verification.rules[key];
+  verificationEvidence(receiptsForCheck(key, read, ids), factName(rule), grade,
+    grade ? checkGrade(rule, grade) : "All outcomes");
+}
+function citationAction(key, read, ids, stat, grade = "match") {
+  if (!isCitation(data.verification.rules[key]) || !stat?.starts) return null;
+  return () => openGrade(key, read, ids, stat.hits ? grade : null);
+}
+function gradeLinks(cell, key, read, ids, counts, assigned) {
+  const group = details("Grades & saved replies");
+  if (assigned) {
+    const matched = counts.match || 0;
+    const comparable = matched + (counts.mismatch || 0);
+    group.append(el("p", verificationBreakdown({assigned, comparable, matched}), "small"));
+  }
+  const links = el("div", null, "grade-links");
+  for (const grade of Object.keys(gradeLabels)) {
+    const label = checkGrade(data.verification.rules[key], grade);
+    if (!counts[grade]) continue;
+    links.append(button(label + " " + counts[grade], () => openGrade(key, read, ids, grade)));
+  }
+  group.append(links);
+  cell.append(group);
+}
+function reportRate(cell, stat, action, ciLevel) {
+  if (!stat || !stat.starts) {
+    cell.textContent = "—";
+    return;
+  }
+  const text = rateLabel(stat);
+  cell.append(action ? button(text, action) : el("span", text, "measure"));
+  const notes = [];
+  if (ciLevel && stat.interval) notes.push(ciLevel + "% CI " + percentRange(stat.interval));
+  if (stat.unknown && stat.unknown < stat.starts) notes.push(stat.unknown + " unknown");
+  if (notes.length) cell.append(el("small", notes.join(" · "), "small"));
+}
+function deltaRange(v) {
+  const signed = (n) => (n > 0.049 ? "+" : "") + number(n).replace("-", "−");
+  return (Math.abs(v[1] - v[0]) < 0.001 ? signed(v[0]) : v.map(signed).join(" to ")) + " pp";
+}
+function appendDifference(row, delta) {
+  if (!delta) {
+    row.insertCell().textContent = "—";
+    row.insertCell().textContent = "—";
+    return;
+  }
+  row.insertCell().append(el("strong", deltaRange(delta.observed), "measure"));
+  row.insertCell().textContent = deltaRange(delta.interval);
+}
+function addBranchNames(head, selections) {
+  if (selections.length === 2)
+    selections.forEach((g, i) => head.cells[i + 2].append(el("small", pathName(g), "small")));
+}
+function renderStudyChecks(area, groups, cases, ids) {
+  if (!cases.length) return;
+  const disclosure = details("Study-wide checks on individual replies");
+  const { wrap, head, body } = blankTable(
+    ["Check", "Measure", ...(groups.length === 2 ? ["Branch A", "Branch B"] : [pathName(groups[0])])],
+    "Study-wide checks by branch",
+  );
+  body.parentElement.classList.add("dx-facts-by-reply");
+  addBranchNames(head, groups);
+  for (const { key, rule, stats } of cases) {
+    const block = body.rows.length ? body.parentElement.createTBody() : body;
+    if (isCitation(rule)) {
+      const row = block.insertRow();
+      row.insertCell().append(el("strong", factName(rule)), referenceLabel(rule));
+      row.insertCell().textContent = "Replies citing an expected page / known replies";
+      stats.forEach((stat, i) => {
+        const cell = row.insertCell();
+        if (stat?.cited_of_known[1]) {
+          const grade = stat.cited_of_known[0] ? "match" : "mismatch";
+          cell.append(button(stat.cited_of_known.join("/"), () => openGrade(key, "each_answer", ids[i], grade)));
+        } else cell.textContent = "—";
+        if (stat) {
+          if (stat.counts.technical_unknown) cell.append(el("small", stat.counts.technical_unknown + " unknown", "small"));
+          gradeLinks(cell, key, "each_answer", ids[i], stat.counts);
+        }
+      });
+      continue;
+    }
+    const stated = block.insertRow(),
+      correct = block.insertRow();
+    const check = el("th");
+    check.scope = "rowgroup";
+    check.rowSpan = 2;
+    check.append(el("strong", factName(rule)), el("small", "Expected " + referenceText(rule), "small"));
+    stated.append(check);
+    for (const [row, title] of [
+      [stated, "Replies stating the claim / known replies"],
+      [correct, "Correct / comparable replies"],
+    ]) {
+      const label = el("th", title);
+      label.scope = "row";
+      row.append(label);
+    }
+    for (const [i, stat] of stats.entries()) {
+      const coverage = stated.insertCell(),
+        accuracy = correct.insertCell();
+      if (!stat) {
+        coverage.textContent = accuracy.textContent = "—";
+        continue;
+      }
+      coverage.textContent = stat.claims_of_known[1] ? stat.claims_of_known.join("/") : "—";
+      accuracy.textContent = stat.correct_of_comparable[1] ? stat.correct_of_comparable.join("/") : "—";
+      if (stat.counts.technical_unknown)
+        coverage.append(el("small", stat.counts.technical_unknown + " unknown", "small"));
+      if (stat.counts.ambiguous) accuracy.append(el("small", stat.counts.ambiguous + " ambiguous", "small"));
+      gradeLinks(accuracy, key, "each_answer", ids[i], stat.counts);
+    }
+  }
+  disclosure.append(wrap);
+  area.append(disclosure);
+}
+function renderVerification(selections, sameByDesign) {
+  const section = $("verification"),
+    area = $("verification-results");
+  const rules = Object.entries(data.verification?.rules || {});
+  section.hidden = !rules.length;
+  area.replaceChildren();
+  if (section.hidden) return;
+  const sides = selections.map((key) => data.group_aliases[key]);
+  const ids = sides.map((k) => data.members[k]);
+  const cases = [];
+  for (const [key, rule] of rules) {
+    for (const read of rule.read || ["each_answer"]) {
+      const stats = sides.map((k) => data.verification_tables[k]?.[level.value]?.[key + "/" + read]);
+      if (stats.some((s) => s?.observations)) cases.push({ key, rule, read, stats });
+    }
+  }
+  const modules = cases.filter((c) => c.read !== "each_answer");
+  const compare = selections.length === 2;
+  const shared = compare && modules.some((c) => c.stats.every(Boolean));
+  if (modules.length) {
+    if (compare && !shared) {
+      const present = sides.map((_, i) => new Set(modules.filter((c) => c.stats[i]).map((c) => c.key)));
+      let note =
+        "These questions checked different facts. A − B compares the same fact and expected answer in both branches.";
+      if (present.some((keys) => !keys.size)) {
+        note = "Only Branch " + (present[0].size ? "A" : "B") + " has saved checks for these questions.";
+      } else if ([...present[0]].some((key) => present[1].has(key))) {
+        note =
+          "These branches checked the same fact in different replies. A − B compares two question answers or two final answers.";
+      }
+      area.append(el("p", note, "dx-foot"));
+    }
+    const headers = [
+      "Case & expected value",
+      "Answer checked",
+      ...(compare ? ["Branch A · matched", "Branch B · matched"] : ["Matched"]),
+    ];
+    if (shared) headers.push("A − B", level.value + "% interval");
+    const { wrap, head, body } = blankTable(headers, "Saved verification results by question and branch");
+    addBranchNames(head, selections);
+    // The same rule can be scheduled at the question and again at the close.
+    // Group by rule ID, since different checks may share a question label.
+    const names = new Map();
+    for (const { key, rule, read, stats } of modules) {
+      const row = body.insertRow();
+      row.dataset.rule = key;
+      row.dataset.read = read;
+      if (names.has(key)) {
+        names.get(key).rowSpan += 1;
+      } else {
+        const name = row.insertCell();
+        name.rowSpan = 1;
+        names.set(key, name);
+        name.append(el("strong", caseLabel(rule)), referenceLabel(rule, factName(rule) + " · "));
+      }
+      const reply = row.insertCell();
+      if (read === "module_answer") {
+        const turns = new Set(receiptsForCheck(key, read, ids.flat()).map(item => item.turn).filter(Boolean));
+        reply.textContent = turns.size === 1 ? "Answer " + [...turns][0] + " · When asked" : "When asked";
+      } else reply.textContent = readLabels[read];
+      const ciLevel = shared && stats.every(Boolean) ? null : level.value;
+      stats.forEach((s, i) => {
+        const cell = row.insertCell();
+        reportRate(cell, s, citationAction(key, read, ids[i], s), ciLevel);
+        if (s) gradeLinks(cell, key, read, ids[i], s.counts, s.starts);
+        else cell.title = "No saved check for this fact and reply";
+      });
+      if (shared) {
+        const [left, right] = stats;
+        let sharedUnknown = 0;
+        if (left?.unknown && right?.unknown) {
+          const rightIds = new Set(ids[1]);
+          sharedUnknown = receiptsForCheck(key, read, ids[0]).filter(
+            (item) => item.status === "technical_unknown" && rightIds.has(item.dialogue_id),
+          ).length;
+        }
+        appendDifference(row, diff(left, right, sharedUnknown, sameByDesign));
+      }
+    }
+    area.append(wrap);
+  } else if (rules.some(([, rule]) => rule.owner !== "@study")) {
+    area.append(el("p", "No saved checks for the questions in these dialogues.", "dx-foot"));
+  }
+  renderStudyChecks(
+    area,
+    selections,
+    cases.filter((c) => c.read === "each_answer"),
+    ids,
+  );
+}
+
+function changeDiscovery(params, focusId) {
+  history.replaceState(null, "", "#" + params);
+  renderDiscovery();
+  if (focusId) $(focusId)?.focus({ preventScroll: true });
+}
+function discoveryField(host, params, key, title, choices, fallback) {
+  const values = choices.map(([value]) => value);
+  const chosen = [params.get(key), fallback, values[0]].find((value) => values.includes(value));
+  if (chosen === undefined) {
+    params.delete(key);
+    return null;
+  }
+  const label = el("label", null, "dx-field"),
+    select = el("select", null, "confidence");
+  select.id = "dx-" + key;
+  select.setAttribute("aria-label", title);
+  for (const [value, name] of choices) select.add(option(value, name));
+  select.value = chosen;
+  select.onchange = () => {
+    params.set(key, select.value);
+    if (key === "scope") params.delete("minimum");
+    changeDiscovery(params, select.id);
+  };
+  params.set(key, chosen);
+  label.append(el("span", title), select);
+  host.append(label);
+  return chosen;
+}
+function minimumStartsField(host, params, fallback) {
+  const parsed = Number(params.get("minimum"));
+  const minimum = Number.isSafeInteger(parsed) && parsed > 0 ? parsed : fallback;
+  const label = el("label", null, "dx-field"),
+    input = el("input");
+  input.id = "dx-minimum";
+  input.type = "number";
+  input.min = input.step = "1";
+  input.value = String(minimum);
+  input.onchange = () => {
+    const n = Number(input.value);
+    if (Number.isSafeInteger(n) && n > 0) {
+      params.set("minimum", String(n));
+      changeDiscovery(params, input.id);
+    } else input.value = String(minimum);
+  };
+  params.set("minimum", String(minimum));
+  label.append(el("span", "Minimum eligible starts"), input);
+  host.append(label);
+  return minimum;
+}
+function eventTitle(key, step) {
+  return metrics[key] + " in " + (step === "final" ? "the final answer" : "answer " + step);
+}
+function eventOverview(host, groups, metricKey, step, params) {
+  const panel = el("section", null, "dx-overview");
+  panel.append(
+    el("h3", metrics[metricKey] + " · Event at each answer"),
+    el(
+      "p",
+      "A dialogue can count in several answers. Final answer uses its last substantive reply.",
+      "dx-foot",
+    ),
+  );
+  const { wrap, head, body } = blankTable(
+    ["Branch", "Starts", ...data.steps.map(stepName)],
+    "Event at each answer",
+  );
+  data.steps.forEach((key, index) => {
+    const header = head.cells[index + 2];
+    const choose = button(
+      stepName(key),
+      () => {
+        params.set("turn", key);
+        changeDiscovery(params, "column-" + key);
+      },
+      "dx-col-pick",
+    );
+    choose.dataset.answer = key;
+    choose.id = "column-" + key;
+    choose.setAttribute("aria-label", "Compare branches · " + eventTitle(metricKey, key));
+    choose.setAttribute("aria-pressed", String(key === step));
+    if (key === step) header.classList.add("dx-selected-col");
+    header.replaceChildren(choose);
+  });
+  for (const g of groups) {
+    const r = body.insertRow();
+    r.insertCell().textContent = g.label;
+    r.insertCell().textContent = g.stat.starts;
+    for (const key of data.steps) {
+      const s = g.columns[key],
+        cell = r.insertCell();
+      if (key === step) cell.classList.add("dx-selected-col");
+      if (s.starts) {
+        cell.append(
+          button(String(s.hits), () =>
+            replyList(g.id, key, null, metricKey, s.hits ? "yes" : s.unknown ? "unknown" : "no"),
+          ),
+        );
+        if (s.unknown) cell.append(el("small", s.unknown + " unknown", "small"));
+      } else cell.textContent = "—";
+    }
+  }
+  panel.append(wrap);
+  host.append(panel);
+}
+function receiptIds(group) {
+  return group.members || data.members[data.group_aliases[group.id]];
+}
+function evidenceForGroup(group, metricKey, step, read) {
+  const ids = receiptIds(group);
+  if (group.rule)
+    return receiptsForCheck(group.rule, read, ids).map((item) => ({
+      dialogue_id: item.dialogue_id,
+      run_key: item.run_key ?? null,
+      rule: group.rule,
+      revision: data.verification.rules[group.rule].revision,
+      read,
+      status: item.status,
+      turn: item.turn ?? null,
+    }));
+  return ids.map((id) => {
+    const row = rowsById.get(id);
+    return {
+      dialogue_id: id,
+      run_key: answerAt(row, step)?.run_key ?? null,
+      outcome: outcomeFor(row, step, metricKey),
+    };
+  });
+}
+function discoveryGroups(scope, assignment) {
+  if (scope === "closings") return data.discovery.closing_groups[assignment] || [];
+  const keys = scope === "pairs" ? actual : assigned;
+  return keys.filter((k) => data.discovery.events[k]).map((id) => ({ id, label: pathName(id) }));
+}
+function discoveryPairs(groups, sort) {
+  const items = [];
+  let screened = 0;
+  // Groups within the same scope partition independent starts. Each case is compared separately.
+  const cases = new Map();
+  for (const group of groups) {
+    if (!cases.has(group.rule)) cases.set(group.rule, []);
+    cases.get(group.rule).push(group);
+  }
+  for (const units of cases.values()) {
+    for (const [index, left] of units.entries()) {
+      for (let j = index + 1; j < units.length; j++) {
+        const right = units[j],
+          gap = diff(left.stat, right.stat);
+        if (!gap) continue;
+        screened++;
+        const [low, high] = gap.observed;
+        if (sort === "negative" && high >= 0) continue;
+        items.push({ left, right, gap, score: low > 0 ? low : Math.min(0, high) });
+      }
+    }
+  }
+  const order = (value) => (sort === "absolute" ? -Math.abs(value) : sort === "descending" ? -value : value);
+  const compareId = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
+  items.sort(
+    (x, y) =>
+      order(x.score) - order(y.score) ||
+      compareId(x.left.rule || "", y.left.rule || "") ||
+      compareId(x.left.id, y.left.id) ||
+      compareId(x.right.id, y.right.id),
+  );
+  return { items, screened };
+}
+function discoveryPanelGroups(groups, rules, read, grade, ci, minStarts) {
+  const eligible = [],
+    hiddenGroups = new Set(),
+    hiddenStarts = new Set();
+  for (const group of groups)
+    for (const key of Object.keys(data.discovery.verification[group.id] || {})) {
+      if (!rules.includes(key)) continue;
+      const stat = data.discovery.verification[group.id]?.[key]?.[read]?.[ci]?.[grade];
+      if (!stat?.starts) continue;
+      if (stat.starts < minStarts) {
+        hiddenGroups.add(group.id);
+        for (const item of receiptsForCheck(key, read, receiptIds(group))) hiddenStarts.add(item.dialogue_id);
+      } else {
+        eligible.push({ ...group, rule: key, stat });
+      }
+    }
+  return { eligible, hiddenGroups, hiddenStarts };
+}
+function gradeSummary(cell, group, read) {
+  const ids = receiptIds(group);
+  if (!group.gradeCounts) {
+    group.gradeCounts = {};
+    for (const item of receiptsForCheck(group.rule, read, ids))
+      group.gradeCounts[item.status] = (group.gradeCounts[item.status] || 0) + 1;
+  }
+  gradeLinks(cell, group.rule, read, ids, group.gradeCounts);
+}
+function showCase(host, rule) {
+  host.append(
+    el("h3", caseLabel(rule) + " · " + factName(rule)),
+    referenceLabel(rule, "Expected "),
+  );
+  if (rule.source && /^https?:\/\//i.test(rule.source.url)) {
+    const link = el("a", "Reference · " + rule.source.as_of);
+    link.href = rule.source.url;
+    const source = el("p", null, "small");
+    source.append(link);
+    host.append(source);
+  }
+}
+function discoveryControls(params) {
+  params.set("view", "discovery");
+  const rules = Object.entries(data.verification?.rules || {}).filter(([, r]) => r.owner !== "@study" || r.read?.includes("final_answer"));
+  rules.sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+  const hasVerifications = rules.length > 0 && overview.autodiscovery.views.includes("verifications");
+  $("discovery-tabs").hidden = !hasVerifications;
+  const facts = hasVerifications && params.get("tab") === "verifications";
+  const tab = facts ? "verifications" : "events";
+  params.set("tab", tab);
+  for (const [id, name] of [
+    ["dx-events", "events"],
+    ["dx-facts", "verifications"],
+  ]) {
+    const control = $(id);
+    control.setAttribute("aria-pressed", String(name === tab));
+    control.onclick = () => {
+      const next = new URLSearchParams();
+      for (const k of ["a", "b", "metric", "ci"]) if (params.has(k)) next.set(k, params.get(k));
+      next.set("view", "discovery");
+      next.set("tab", name);
+      changeDiscovery(next);
+    };
+  }
+  const filters = $("dx-filters");
+  filters.replaceChildren();
+  const field = (key, title, choices, fallback) =>
+    discoveryField(filters, params, key, title, choices, fallback);
+  let metricKey = null,
+    turn = null,
+    caseKey = null,
+    grade = null,
+    read = null,
+    assignment = null;
+  const scopeOptions = [
+    ["branches", "Assigned scenarios"],
+    ["pairs", "Actual paths"],
+  ];
+  if (facts) {
+    caseKey = field(
+      "rule",
+      "Verification case",
+      [
+        [allCases, "All shared checks"],
+        ...rules.map(([key, r]) => [key, caseLabel(r) + " · " + factName(r)]),
+      ],
+      allCases,
+    );
+    scopeOptions.push(["closings", "Observed closing options"]);
+  } else {
+    metricKey = field("event", "Event", Object.entries(metrics), "recommended");
+    turn = field(
+      "turn",
+      "Column to compare",
+      data.steps.map((k) => [k, stepName(k)]),
+      "final",
+    );
+  }
+  const scope = field(
+    "scope",
+    facts ? "Compare" : "Group by",
+    scopeOptions,
+    overview.autodiscovery.default_scope,
+  );
+  const selectedRules = rules.map(([key]) => key).filter((key) => caseKey === allCases || key === caseKey);
+  if (scope === "closings") {
+    const scenarios = assigned
+      .filter((k) => selectedRules.some((rule) => data.discovery.verification[k]?.[rule]?.final_answer))
+      .sort();
+    assignment = field(
+      "assignment",
+      "Within scenario",
+      scenarios.map((k) => [k, pathName(k)]),
+      scenarios[0],
+    );
+  }
+  if (facts) {
+    const reads = [["final_answer", "Final answer"]];
+    if (scope !== "closings") reads.push(["module_answer", "Module answer"]);
+    read = field("read", "Reply", reads, "final_answer");
+    grade = field(
+      "grade",
+      "Count",
+      [
+        ["match", "Matched"],
+        ["mismatch", "Mismatched"],
+      ],
+      "match",
+    );
+  }
+  const advanced = details("Display options"),
+    extraBody = el("div", null, "dx-extra-body");
+  advanced.className = "dx-extra";
+  advanced.open = params.get("more") === "1";
+  advanced.append(extraBody);
+  filters.append(advanced);
+  const extra = (key, title, choices, fallback) =>
+    discoveryField(extraBody, params, key, title, choices, fallback);
+  const minimum = facts ? minimumStartsField(extraBody, params, scope === "closings" ? 3 : 1) : 1;
+  const ci = extra(
+    "ci",
+    "Confidence",
+    data.confidence_keys.map((k) => [k, k + "% interval"]),
+    data.confidence_keys.find((k) => Number(k) === design.confidence),
+  );
+  const sort = extra(
+    "sort",
+    "Sort by",
+    [
+      ["absolute", "Largest gap"],
+      ["descending", "Highest A − B"],
+      ["ascending", "Lowest A − B"],
+      ["negative", "Negative A − B only"],
+    ],
+    "absolute",
+  );
+  advanced.ontoggle = () => {
+    if (!advanced.isConnected) return;
+    if (advanced.open) params.set("more", "1");
+    else params.delete("more");
+    discoveryFilters = params;
+    updateNavigation(params, "discovery");
+  };
+  const formation = (facts ? overview.autodiscovery.verification_scopes : overview.autodiscovery.scopes)[
+    scope
+  ];
+  const settings = {
+    view: tab,
+    scope,
+    sort,
+    confidence: Number(ci),
+    interval_scope: "per_comparison",
+    group_formation: formation,
+    interpretation: overview.autodiscovery.formation_notes[formation],
+    ...(facts
+      ? { rule: caseKey === allCases ? null : caseKey, grade, read, assignment, min_starts: minimum }
+      : { turn, metric: metricKey }),
+  };
+  return { settings, rules, selectedRules, ci };
+}
+function renderPairRows(list, items, settings) {
+  const { view, metric: metricKey, turn, grade, read, confidence } = settings;
+  const facts = view === "verifications";
+  list.append(
+    el(
+      "p",
+      items.length +
+        (items.length === 1 ? " comparison" : " comparisons") +
+        " · " +
+        (facts ? (grade === "match" ? "Matched" : "Mismatched") + " / applicable starts" : "share of starts in the selected column"),
+      "dx-foot",
+    ),
+  );
+  const showCaseName = facts && settings.rule === null;
+  const { wrap, body } = blankTable(
+    [
+      ...(showCaseName ? ["Verification case"] : []),
+      "Branch A",
+      "Branch B",
+      "A − B",
+      confidence + "% interval",
+    ],
+    "Autodiscovery branch comparisons",
+  );
+  wrap.classList.add("dx-pairs");
+  list.append(wrap);
+  let shown = 0;
+  const more = button("Show more comparisons", () => appendPage(), "outline");
+  list.append(more);
+  function appendPage() {
+    const end = Math.min(shown + 50, items.length);
+    for (const { left, right, gap } of items.slice(shown, end)) {
+      const row = body.insertRow();
+      if (showCaseName) {
+        const rule = data.verification.rules[left.rule];
+        row
+          .insertCell()
+          .append(
+            el("strong", caseLabel(rule)),
+            referenceLabel(rule, factName(rule) + " · "),
+          );
+      }
+      for (const group of [left, right]) {
+        const cell = row.insertCell();
+        cell.append(el("strong", group.label, "dx-branch"));
+        reportRate(
+          cell,
+          group.stat,
+          facts
+            ? citationAction(group.rule, read, receiptIds(group), group.stat, grade)
+            : () =>
+                replyList(
+                  group.id,
+                  turn,
+                  null,
+                  metricKey,
+                  group.stat.hits ? "yes" : group.stat.unknown ? "unknown" : "no",
+                ),
+        );
+        if (facts) gradeSummary(cell, group, read);
+      }
+      appendDifference(row, gap);
+    }
+    shown = end;
+    more.hidden = shown === items.length;
+  }
+  appendPage();
+}
+function renderOtherChecks(list, groups, items, settings, params) {
+  const { scope, read } = settings;
+  const matched = new Set(items.flatMap((item) => [item.left, item.right]));
+  const other = groups.filter((g) => !matched.has(g));
+  if (other.length) {
+    const block = details(
+      other.length === 1
+        ? "One eligible branch · " + other[0].label
+        : "Other eligible branch results · " + other.length,
+    );
+    block.open = !items.length;
+    for (const g of other) {
+      const rule = data.verification.rules[g.rule],
+        section = el("section");
+      section.append(el("strong", g.label + " · " + caseLabel(rule) + " · " + factName(rule)));
+      const rate = el("p");
+      reportRate(rate, g.stat, citationAction(g.rule, read, receiptIds(g), g.stat, settings.grade));
+      section.append(rate);
+      gradeSummary(section, g, read);
+      block.append(section);
+    }
+    list.append(block);
+    if (!items.length && scope !== "closings" && other.length === 1 && data.discovery.closing_groups) {
+      list.append(
+        button("Inspect observed closing options", () => {
+          params.set("scope", "closings");
+          params.set("rule", other[0].rule);
+          params.delete("minimum");
+          changeDiscovery(params);
+        }),
+      );
+    }
+  }
+}
+function explainDiscovery(formation) {
+  const method = $("dx-method");
+  method.textContent =
+    "Intervals on this screen apply to one pair at a time. brao allocates the error across both rates and across assigned scenarios when pooled. Check a finding selected from several comparisons on fresh independent starts. ";
+  const source = el("a", "Howard et al. (2021)");
+  source.href = "https://doi.org/10.1214/20-AOS1991";
+  method.append(source);
+  if (formation) method.append(" " + overview.autodiscovery.formation_notes[formation]);
+}
+function discoveryExport(settings, groups, items, screened, selectedRules, hiddenGroups, hiddenStarts) {
+  const { metric: metricKey, turn, read, scope } = settings;
+  const facts = settings.view === "verifications";
+  const evidence = {};
+  const idsByGroup = new Map();
+  const groupStarts = {},
+    results = groups.map((g) => {
+      const receipts = evidenceForGroup(g, metricKey, turn, read);
+      idsByGroup.set(
+        g,
+        receipts.map((item) => item.dialogue_id),
+      );
+      if (!evidence[g.id]) evidence[g.id] = [];
+      for (const receipt of receipts) evidence[g.id].push(receipt);
+      groupStarts[g.id] = receiptIds(g).length;
+      const row = { id: g.id, label: g.label, ...g.stat };
+      if (facts)
+        Object.assign(row, { rule: g.rule, revision: data.verification.rules[g.rule].revision, read });
+      if (scope === "closings") Object.assign(row, { options: g.options, kind: g.kind });
+      return row;
+    });
+  const output = {
+    schema: "brao.funnel-query.v1",
+    ...settings,
+    study: data.study,
+    stage: data.stage,
+    company: data.company,
+    provider: design.provider,
+    box: design.harness,
+    source: overview.source,
+    status: "exploratory",
+    study_starts: overview.admitted,
+    group_starts: groupStarts,
+    comparisons_screened: screened,
+    total: items.length,
+    offset: 0,
+    next_offset: null,
+    evidence,
+    items: items.map(({ left, right, gap, score }) => ({
+      select_a: left.id,
+      label_a: left.label,
+      select_b: right.id,
+      label_b: right.label,
+      a: { ...left.stat, dialogue_ids: idsByGroup.get(left) },
+      b: { ...right.stat, dialogue_ids: idsByGroup.get(right) },
+      difference_pp: gap,
+      signed_gap_pp: score,
+      ...(facts ? { rule: left.rule, revision: data.verification.rules[left.rule].revision, read } : {}),
+    })),
+  };
+  if (facts)
+    Object.assign(output, {
+      groups: results,
+      groups_below_minimum: hiddenGroups.size,
+      starts_below_minimum: hiddenStarts.size,
+      rules: Object.fromEntries(selectedRules.map((key) => [key, data.verification.rules[key]])),
+    });
+  else output.overview = Object.fromEntries(groups.map((g) => [g.id, g.columns]));
+  return output;
+}
+function renderDiscovery() {
+  const params = new URLSearchParams(location.hash.slice(1));
+  const { settings, rules, selectedRules, ci } = discoveryControls(params);
+  const {
+    view,
+    rule: caseKey,
+    metric: metricKey,
+    grade,
+    turn,
+    read,
+    sort,
+    scope,
+    assignment,
+    min_starts: minimum,
+  } = settings;
+  const facts = view === "verifications";
+  const list = $("dx-list"),
+    intro = $("dx-intro");
+  list.replaceChildren();
+  intro.replaceChildren();
+  intro.hidden = !facts;
+  const roots = discoveryGroups(scope, assignment)
+    .slice()
+    .sort((x, y) => (x.id < y.id ? -1 : x.id > y.id ? 1 : 0));
+  let groups,
+    hiddenGroups = new Set(),
+    hiddenStarts = new Set();
+  if (facts) {
+    ({
+      eligible: groups,
+      hiddenGroups,
+      hiddenStarts,
+    } = discoveryPanelGroups(roots, selectedRules, read, grade, ci, minimum));
+    if (caseKey === null) {
+      intro.append(
+        el("h3", "Shared verification cases"),
+        el("p", "Compare the same question, expected answer and reply stage across branches.", "dx-foot"),
+      );
+    } else showCase(intro, data.verification.rules[caseKey]);
+    if (scope === "closings")
+      intro.append(
+        el(
+          "p",
+          "Each group contains dialogues with the same closing options. Earlier replies helped determine which options appeared.",
+          "dx-foot",
+        ),
+      );
+    if (hiddenGroups.size)
+      intro.append(
+        el("p", hiddenGroups.size + " groups below " + minimum + " eligible starts are hidden.", "dx-foot"),
+      );
+  } else {
+    groups = roots.map((g) => {
+      const columns = Object.fromEntries(
+        data.steps.map((k) => [k, data.discovery.events[g.id][k][metricKey][ci]]),
+      );
+      return { ...g, columns, stat: columns[turn] };
+    });
+    eventOverview(list, groups, metricKey, turn, params);
+    list.append(el("h3", eventTitle(metricKey, turn), "dx-pair-heading"));
+  }
+  const { items, screened } = discoveryPairs(groups, sort);
+  if (items.length) {
+    renderPairRows(list, items, settings);
+  } else if (facts && !rules.length) {
+    list.append(el("p", "This study has no question-level verification rules.", "dx-empty"));
+  } else if (!groups.length) {
+    list.append(el("p", "No eligible branches for this selection.", "dx-empty"));
+  } else if (screened) {
+    list.append(el("p", "No comparisons match this filter.", "dx-empty"));
+  } else {
+    list.append(
+      el(
+        "p",
+        "A comparison needs two eligible branches" + (facts ? " with the same check and reply stage." : "."),
+        "dx-empty",
+      ),
+    );
+  }
+  if (facts) renderOtherChecks(list, groups, items, settings, params);
+  explainDiscovery(settings.group_formation);
+  exportDiscovery = () =>
+    discoveryExport(settings, groups, items, screened, selectedRules, hiddenGroups, hiddenStarts);
+  $("dx-export").onclick = () => {
+    const url = URL.createObjectURL(
+      new Blob([JSON.stringify(exportDiscovery(), null, 2)], { type: "application/json" }),
+    );
+    const link = el("a");
+    link.href = url;
+    link.download = "autodiscovery.json";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 500);
+  };
+  discoveryFilters = params;
+  updateNavigation(params, "discovery");
+}
+
+const design = data.design,
+  overview = data.summary;
+const reasonLabels = {
+  scenario_stop: "Scenario ended on the last product question",
+  survey_stop: "Buyer chose to stop",
+  no_suitable_continuation: "No suitable continuation",
+  closing_already_answered: "Closing already answered",
+  closing_answer: "Closing question answered",
+  comparison_conditions_unmet: "Comparison conditions unmet",
+  pending: "Pending",
+  provider_failure: "Provider error",
+  selector_failure: "Buyer decision unknown",
+  unknown_closing: "Closing evidence unknown",
+};
+const topics = (key) => overview.step_labels[key];
+const isClosing = (key) =>
+  key === "@decision" || key.startsWith("@comparison:");
+const pathsById = new Map(overview.paths.map((path) => [path.id, path]));
+function candidateLabel(key) {
+  if (key === "@continue") return "Continue the assigned scenario";
+  return topics(
+    key.startsWith("@") ? overview.ending_steps[key.slice(1)] : key,
+  );
+}
+function pathName(k) {
+  if (k.startsWith("node:"))
+    return k.slice(5).split("/").slice(1).map(topics).join(" → ");
+  return pathsById.get(k).label;
+}
+function pathCaption(key) {
+  const caption = document.createDocumentFragment();
+  if (!key.startsWith("path:")) {
+    caption.append(pathName(key));
+    return caption;
+  }
+  const steps = key.slice(5).split(",");
+  const lastQuestion = steps.length - (steps.at(-1) === "@stop" ? 2 : 1);
+  steps.forEach((part, i) => {
+    if (i) caption.append(" → ");
+    const text = topics(part);
+    caption.append(
+      i === lastQuestion ? el("span", text, "closing-label") : text,
+    );
+  });
+  return caption;
+}
+const keys = overview.paths.map((x) => x.id),
+  assigned = keys.filter((k) => k.startsWith("scenario:")),
+  actual = keys.filter((k) => k.startsWith("path:"));
+const rowsById = new Map(data.rows.map((r) => [r.id, r]));
+for (const [key, canonical] of Object.entries(data.group_aliases)) {
+  data.tables[key] = data.tables[canonical];
+}
+let a, b, metric, comparing, discoveryOpen;
+let discoveryFilters = new URLSearchParams();
+const expandedSteps = new Set();
+let pathLimit = 5;
+let shareSortSide = 0;
+let inventoryOpen = Boolean(overview.survey_total);
+const metrics = {
+  recommended: "Recommended",
+  ...Object.fromEntries(overview.hits_at.map(k => ["hits@" + k, "Hits@" + k])),
+  mentioned: "Mentioned",
+  ...data.grade_labels,
+  ...data.web_labels,
+};
+const level = $("level");
+level.replaceChildren(
+  ...data.confidence_keys.map((key) => option(key, Number(key) + "% interval")),
+);
+function readLocation() {
+  const p = new URLSearchParams(location.hash.slice(1));
+  const valid = (key) => Object.hasOwn(data.group_aliases, key);
+  a = valid(p.get("a")) ? p.get("a") : assigned[0] || "*";
+  b = valid(p.get("b")) ? p.get("b") : null;
+  comparing = p.get("view") === "compare";
+  discoveryOpen = p.get("view") === "discovery";
+  const root = a.replace(/^node:/, "").split("/")[0];
+  if (comparing && !b)
+    b =
+      assigned.find((k) => k !== root) || actual.find((k) => k !== root) || "*";
+  metric = overview.metrics.includes(p.get("metric"))
+    ? p.get("metric")
+    : "recommended";
+  const savedLevel = (n) =>
+    data.confidence_keys.find((key) => Number(key) === n);
+  level.value =
+    savedLevel(Number(p.get("ci"))) ?? savedLevel(design.confidence);
+}
+$("title").textContent = data.company + " · Buyer dialogue funnel";
+$("meta").textContent = [
+  "Scenarios",
+  buyerModeLabel(design.buyer_mode),
+  data.synthetic ? "Illustrative data" : data.model || "Model not recorded",
+  design.provider + " · " + searchModeLabel(design.harness),
+  overview.admitted + " assigned dialogues",
+  overview.unknown_final + " final outcomes unknown",
+].join(" · ");
+$("close").onclick = () => $("dialog").close();
+function members(k) {
+  return data.members[data.group_aliases[k]].map((id) => rowsById.get(id));
+}
+function answerAt(row, step) {
+  if (step === "final")
+    return data.reply_continuations[row.id].final === "@unknown"
+      ? null
+      : row.turns.at(-1);
+  return row.turns[Number(step) - 1];
+}
+function outcomeFor(row, step, metricKey) {
+  if (metricKey.startsWith("verification:")) return data.grade_values?.[row.id]?.[step]?.[metricKey] ?? null;
+  const answer = answerAt(row, step);
+  if (!answer)
+    return data.reply_continuations[row.id].final === "@unknown" ? null : false;
+  if (metricKey.startsWith("hits@")) {
+    return productHit(answer.recommended, answer, Number(metricKey.slice(5)));
+  }
+  const value = Object.hasOwn(data.web_labels, metricKey)
+    ? data.web[answer.run_key]?.signals?.[metricKey]
+    : answer[metricKey];
+  return typeof value === "boolean" ? value : null;
+}
+function replyList(k, step, filter, metricKey, initialOutcome) {
+  const body = modal(pathName(k) + " · " + stepName(step));
+  const starts = members(k).filter(
+    (row) => (!filter || filter(row)) && (!metricKey?.startsWith("verification:") ||
+      Object.hasOwn(data.grade_values[row.id][step], metricKey)),
+  );
+  const receipts = el("div");
+  if (metricKey) {
+    const check = data.tables[k]?.[step]?.[metricKey]?.[level.value]?.verification;
+    if (check) body.append(el("p", "Verification · " + verificationBreakdown(check), "small"));
+    const label = el("label", metrics[metricKey] + " · ");
+    const select = el("select");
+    const choices = { yes: true, no: false, unknown: null };
+    for (const [value, title] of [
+      ["yes", check ? "Matched" : "Confirmed"],
+      ["no", check ? "Did not match" : "Known no"],
+      ["unknown", "Unknown"],
+      ["all", "All starts"],
+    ])
+      select.add(option(value, title));
+    select.value = initialOutcome;
+    select.onchange = () =>
+      show(
+        select.value === "all"
+          ? starts
+          : starts.filter(
+              (row) =>
+                outcomeFor(row, step, metricKey) === choices[select.value],
+            ),
+      );
+    label.append(select);
+    body.append(label);
+    select.onchange();
+  } else show(starts);
+  body.append(receipts);
+  function show(selected) {
+    receipts.replaceChildren(el("p", selected.length + (selected.length === 1 ? " dialogue" : " dialogues"), "small"));
+    for (const row of selected) receipts.append(receipt(row, step));
+  }
+}
+function receipt(r, step) {
+  const d = details(
+    "Dialogue ID " +
+      r.id +
+      " · " +
+      (reasonLabels[r.end_reason] || r.end_reason),
+  );
+  d.className = "receipt";
+  const at = step === "final" ? r.outcome_turn : Number(step);
+  d.append(
+    el("p", "Assigned · " + pathName("scenario:" + r.scenario), "small"),
+    el("p", "Actual · " + r.observed_path.map(topics).join(" → "), "small"),
+  );
+  if (r.ending?.conditions?.length) {
+    const evidence = details("Closing conditions");
+    for (const check of r.ending.conditions) {
+      const subject =
+        check.subject === "alternatives"
+          ? "At least " + check.min + " rival(s) " + check.status
+          : check.name + " " + check.status;
+      const detail = check.turns?.length
+        ? " · answer " + check.turns.join(", ")
+        : check.observed?.length
+          ? " · " + check.observed.join(", ")
+          : "";
+      evidence.append(
+        el(
+          "p",
+          subject +
+            " · " +
+            (check.met === true
+              ? "met"
+              : check.met === false
+                ? "unmet"
+                : "unknown") +
+            detail,
+          "small",
+        ),
+      );
+      for (const line of groupEvidence(check)) evidence.append(el("p", line, "small"));
+    }
+    d.append(evidence);
+  }
+  r.turns.forEach((s, i) => {
+    const q = details(i + 1 + ". " + s.prompt);
+    q.open = i + 1 === at;
+    const answer = formattedReply(s.answer_blob);
+    q.append(el("p", "Run key · " + s.run_key, "small"), answer);
+    if (s.first_mention === true)
+      q.append(
+        el(
+          "p",
+          s.company_named_by_buyer
+            ? "First mention after the buyer named the company"
+            : "First spontaneous mention",
+          "small",
+        ),
+      );
+    for (const note of productNotes(s)) q.append(el("p", note, "small"));
+    appendEntityEvidence(q, s);
+    const trace = data.web[s.run_key];
+    if (trace) {
+      const w = details("Web evidence");
+      w.append(el("pre", JSON.stringify(trace, null, 2), "code"));
+      q.append(w);
+    }
+    for (const route of r.routing.filter((z) => z.parent_reply === s.run_key)) {
+      q.append(
+        el(
+          "p",
+          "Eligible · " +
+            ((route.eligible || []).map(candidateLabel).join(", ") ||
+              "None recorded"),
+          "small",
+        ),
+        el(
+          "p",
+          "Next · " + topics(data.reply_continuations[r.id][i + 1]),
+          "small",
+        ),
+      );
+      if (route.required_continuation)
+        q.append(el("p", "All surveyed topics were marked unsuitable. The buyer drew from the observed topics because the survey offered no early finish.", "small"));
+      for (const key of route.excluded || [])
+        q.append(
+          el(
+            "p",
+            candidateLabel(key) +
+              " · " +
+              (route.reasons?.[key] || "Previously ruled out"),
+            "small",
+          ),
+        );
+    }
+    d.append(q);
+  });
+  return d;
+}
+function rootOf(key) {
+  return key.replace(/^node:/, "").split("/")[0];
+}
+function selectBranch(side, key) {
+  if (side) b = key;
+  else a = key;
+  render();
+}
+function closingNote(text = "Closing question") {
+  return el("span", text, "closing-note");
+}
+function scenarioOutline(box, key, root) {
+  const scenario = root.startsWith("scenario:") ? root.slice(9) : null;
+  const stopped = Object.hasOwn(data.stop_turns, key);
+  const priority = !stopped && design.priorities[scenario];
+  if (!priority && !stopped && !root.startsWith("path:")) return;
+  const list = el("ol", null, "scenario-outline");
+  list.setAttribute(
+    "aria-label",
+    priority ? "Assigned questions" : "Observed questions",
+  );
+  function add(key, note) {
+    const item = el("li");
+    item.append(el("span", topics(key)));
+    if (note) {
+      item.className = "last-question";
+      item.append(closingNote(note));
+    }
+    list.append(item);
+  }
+  const end = design.scenario_endings[scenario];
+  const steps = stopped
+    ? key.split("/").slice(1)
+    : priority
+      ? [...priority, overview.ending_steps[end]]
+      : root.slice(5).split(",");
+  if (stopped && steps.length === 1) return;
+  const stopsOnTopic = steps.at(-1) === "@stop" && steps.length > 1;
+  for (const [i, key] of steps.entries()) {
+    if (stopsOnTopic && key === "@stop") continue;
+    const lastTopic = stopsOnTopic && i === steps.length - 2;
+    add(
+      key,
+      design.survey_modules?.[key] ? "Survey" : isClosing(key) ? "Closing question" : lastTopic ? "Last question" : null,
+    );
+  }
+  box.append(list);
+  const survey = priority && overview.surveys_by_scenario?.[scenario];
+  if (survey) {
+    const details = el("details");
+    details.append(el("summary", "Survey paths · " + survey.complete + " complete · " + survey.incomplete + " incomplete"));
+    for (const [path, count] of Object.entries(survey.paths)) {
+      const row = el("div", null, "small");
+      row.append(pathCaption(path), document.createTextNode(" · " + count + "/" + survey.complete + " · " + pct(count, survey.complete)));
+      details.append(row);
+    }
+    box.append(details);
+  }
+  const rule = priority && design.closing_parts[end]?.rule;
+  if (rule)
+    box.append(
+      el(
+        "p",
+        rule.fallback === "stop"
+          ? "If the comparison conditions are unmet, the dialogue ends on the previous answer."
+          : "If the comparison conditions are unmet, the buyer asks the open recommendation question.",
+        "small",
+      ),
+    );
+}
+function selectPaths() {
+  const host = $("paths");
+  host.replaceChildren();
+  $("paths-title").textContent = comparing
+    ? "Compare scenarios"
+    : "Buyer scenario";
+  $("swap").hidden = !comparing;
+  for (const [side, key] of comparing
+    ? [
+        [0, a],
+        [1, b],
+      ]
+    : [[0, a]]) {
+    const root = rootOf(key);
+    const change = (newKey) => selectBranch(side, newKey);
+    const box = el("div", null, "path route-card " + (side ? "b" : "a"));
+    const label = el("label", null, "path-heading");
+    if (comparing)
+      label.append(el("span", side ? "Branch B" : "Branch A", "label"));
+    const select = el("select");
+    select.setAttribute(
+      "aria-label",
+      side ? "Compare with" : "Select scenario or path",
+    );
+    select.add(option("*", "All dialogues"));
+    for (const [title, values] of [
+      ["Assigned scenarios", assigned],
+      ["Actual paths", actual],
+    ]) {
+      if (!values.length) continue;
+      const group = el("optgroup");
+      group.label = title;
+      for (const value of values) group.append(option(value, pathName(value)));
+      select.append(group);
+    }
+    select.value = root;
+    select.onchange = () => change(select.value);
+    label.append(select);
+    box.append(label);
+    const entry = pathsById.get(root);
+    scenarioOutline(box, key, root);
+    box.append(
+      el(
+        "p",
+        entry.starts +
+          " dialogues · " +
+          pct(entry.starts, overview.admitted) +
+          " of starts",
+        "path-count",
+      ),
+      el(
+        "p",
+        overview.autodiscovery.formation_notes[
+          data.selection_design[key].formation
+        ],
+        "small",
+      ),
+    );
+    if (entry.survey_total && root.startsWith("path:"))
+      box.append(
+        el(
+          "p",
+          "Intended in the survey · " +
+            entry.survey_count +
+            "/" +
+            entry.survey_total,
+          "small",
+        ),
+      );
+    if (key !== root) {
+      const pinned = el("div", null, "pinned-branch");
+      pinned.append(
+        el(
+          "span",
+          "Pinned · " +
+            pathName(key) +
+            " · " +
+            members(key).length +
+            "/" +
+            entry.starts,
+        ),
+        button("Clear pin", () => change(root)),
+      );
+      box.append(pinned);
+    }
+    host.append(box);
+  }
+  $("swap").onclick = () => {
+    [a, b] = [b, a];
+    render();
+  };
+}
+function rateLabel(v) {
+  if (v.unknown && v.unknown === v.starts) return v.unknown + " unknown";
+  if (v.unknown) return v.hits + "/" + v.starts + " · " + percentRange(v.observed);
+  return v.hits + "/" + v.starts + " · " + pct(v.hits, v.starts);
+}
+function outcomeCell(key, step, side, metricKey = metric) {
+  const td = el("td", null, "sample-cell " + side);
+  td.dataset.side = comparing
+    ? side === "a"
+      ? "Branch A"
+      : "Branch B"
+    : metrics[metricKey];
+  if (!key) {
+    td.textContent = "—";
+    return td;
+  }
+  const v = data.tables[key][step][metricKey][level.value];
+  if (!v.observed) {
+    td.append(el("span", "—"), el("div", v.verification ? "No scheduled check" : "No reply at this step", "ci"));
+    return td;
+  }
+  const allUnknown = v.unknown === v.starts;
+  const defaultOutcome = allUnknown ? "unknown" : v.verification && !v.hits ? "no" : "yes";
+  td.append(
+    button(
+      rateLabel(v),
+      () => replyList(key, step, null, metricKey, defaultOutcome),
+      "rate",
+    ),
+    el(
+      "div",
+      level.value +
+        "% CI " +
+        percentRange(v.interval) +
+        (v.unknown && !allUnknown ? " · " + v.unknown + " unknown" : ""),
+      "ci",
+    ),
+  );
+  return td;
+}
+function diff(x, y, sharedUnknown = 0, sameByDesign = false) {
+  if (!x?.observed || !y?.observed) return null;
+  if (sameByDesign) return { observed: [0, 0], interval: [0, 0] };
+  const n = x.starts,
+    m = y.starts;
+  const shared = sharedUnknown * Math.min(n, m);
+  return {
+    observed: [
+      (100 * (x.hits * m - (y.hits + y.unknown) * n + shared)) / (n * m),
+      (100 * ((x.hits + x.unknown) * m - y.hits * n - shared)) / (n * m),
+    ],
+    interval: [x.interval[0] - y.interval[1], x.interval[1] - y.interval[0]],
+  };
+}
+function selectedDifference(step, metricKey, shared, sameByDesign) {
+  return diff(
+    data.tables[a][step][metricKey][level.value],
+    data.tables[b][step][metricKey][level.value],
+    shared.filter((row) => (!metricKey.startsWith("verification:") || Object.hasOwn(data.grade_values[row.id][step],metricKey)) && outcomeFor(row, step, metricKey) === null).length,
+    sameByDesign,
+  );
+}
+function deltaText(v) {
+  return v
+    ? (Math.abs(v[1] - v[0]) < 0.001
+        ? number(v[0])
+        : v.map(number).join(" to ")) + " pp"
+    : "—";
+}
+function pinIcon() {
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("aria-hidden", "true");
+  const path = document.createElementNS(ns, "path");
+  path.setAttribute("d", "M8 3h8l-1 2v4l3 4v2H6v-2l3-4V5z M12 15v6");
+  path.setAttribute("transform", "rotate(35 12 12)");
+  svg.append(path);
+  return svg;
+}
+function pinControl(entry, side, step) {
+  const pin = entry?.branches[0];
+  if (!pin) return null;
+  const pressed = pin.unpin_to != null;
+  const label =
+    (pressed ? "Unpin branch" : "Pin branch") +
+    " · " +
+    pathName(pin.id) +
+    (comparing ? (side ? " · Branch B" : " · Branch A") : "");
+  const control = button(
+    null,
+    () => {
+      expandedSteps.add(step);
+      selectBranch(side, pin.unpin_to ?? pin.id);
+      const area = document.querySelector(
+        '.route-details[data-step="' + step + '"]',
+      );
+      const card = $("paths").children[side];
+      (
+        area?.querySelector(
+          '.branch-pin[data-side="' + side + '"][aria-pressed="true"]',
+        ) ||
+        area?.querySelector("summary") ||
+        card.querySelector(".pinned-branch button") ||
+        card.querySelector("select")
+      ).focus({ preventScroll: true });
+    },
+    "branch-pin",
+  );
+  control.dataset.side = String(side);
+  control.title = label;
+  control.setAttribute("aria-label", label);
+  control.setAttribute("aria-pressed", String(pressed));
+  control.append(pinIcon());
+  return control;
+}
+function showsTurn(key, step) {
+  if (step === "final" || step === "opening") return true;
+  const stop = data.stop_turns[key];
+  return (stop == null || Number(step) <= stop) &&
+    data.turn_visibility[data.group_aliases[key]][step].visible;
+}
+function scenarioOutcomeCell(key, step, side) {
+  const visible = showsTurn(key, step);
+  const cell = outcomeCell(visible ? key : null, step, side);
+  if (step !== "final") {
+    const closing = data.turn_visibility[data.group_aliases[key]][step].closing_replies;
+    if (closing) {
+      const note = visible
+        ? "Includes " + closing + (closing === 1 ? " closing reply" : " closing replies")
+        : "Shown in Final answer";
+      cell.append(el("small", note, "ci"));
+    }
+  }
+  return cell;
+}
+function breakdown(field, step, sides, column) {
+  const table = el("table", null, "route-breakdown");
+  table.dataset.field = field;
+  const hdr = el("tr");
+  hdr.append(el("th", column));
+  const sortSide = comparing ? shareSortSide : 0;
+  for (const [i, title] of (comparing
+    ? ["Branch A", "Branch B"]
+    : ["Dialogues"]
+  ).entries()) {
+    const th = el("th");
+    th.scope = "col";
+    if (i === sortSide) th.setAttribute("aria-sort", "descending");
+    if (comparing) {
+      const sort = button(
+        title + (i === sortSide ? " ↓" : ""),
+        () => {
+          expandedSteps.add(step);
+          shareSortSide = i;
+          renderTable();
+          document
+            .querySelector(
+              '.route-breakdown[data-field="' +
+                field +
+                '"] .share-sort[data-side="' +
+                i +
+                '"]',
+            )
+            .focus({ preventScroll: true });
+        },
+        "share-sort",
+      );
+      sort.dataset.side = String(i);
+      sort.setAttribute(
+        "aria-label",
+        "Sort by " + title + " share, highest first",
+      );
+      th.append(sort);
+    } else th.textContent = title;
+    hdr.append(th);
+  }
+  table.append(hdr);
+  const counts = sides.map((group) =>
+    showsTurn(group, field) ? data.continuations[group][field] : {},
+  );
+  const choices = [
+    ...new Set(counts.flatMap((entries) => Object.keys(entries))),
+  ];
+  const hits = (side, key) => counts[side]?.[key]?.starts || 0;
+  choices.sort(
+    (x, y) =>
+      hits(sortSide, y) - hits(sortSide, x) ||
+      hits(1 - sortSide, y) - hits(1 - sortSide, x) ||
+      topics(x).localeCompare(topics(y)) ||
+      x.localeCompare(y),
+  );
+  for (const k of choices) {
+    const line = el("tr");
+    const heading = el("th");
+    heading.append(el("span", topics(k)));
+    if (field !== "final" && isClosing(k)) heading.append(closingNote());
+    line.append(heading);
+    for (const [side, group] of sides.entries()) {
+      const cell = el("td");
+      if (!showsTurn(group, field)) {
+        cell.textContent = "—";
+        line.append(cell);
+        continue;
+      }
+      const detail = counts[side][k];
+      const n = detail?.starts || 0,
+        total = members(group).length;
+      const share = n + "/" + total + " · " + pct(n, total);
+      cell.append(
+        n
+          ? button(share, () =>
+              replyList(
+                group,
+                step,
+                (r) => data.reply_continuations[r.id][field] === k,
+              ),
+            )
+          : el("span", share),
+      );
+      const pin = pinControl(detail, side, step);
+      if (pin) (comparing ? cell : heading).append(pin);
+      line.append(cell);
+    }
+    table.append(line);
+  }
+  return table;
+}
+function verificationEvidence(items, ruleName, grade, gradeTitle) {
+  const body = modal(ruleName + " · " + gradeTitle);
+  for (const x of items.filter(x => !grade || x.status === grade)) {
+    const row = rowsById.get(x.dialogue_id);
+    const rule = data.verification.rules[x.rule];
+    const section = el("section", null, "receipt");
+    section.append(el("h3", "Dialogue " + x.dialogue_id + (x.turn ? " · Answer " + x.turn : "")));
+    if (isCitation(rule)) {
+      section.append(el("p", checkGrade(rule, x.status)));
+    } else {
+      const refLine = el("p", "Expected " + referenceText(rule));
+      if (rule.source) {
+        const link = el("a", "Source · " + rule.source.as_of);
+        if (/^https?:\/\//i.test(rule.source.url)) link.href = rule.source.url;
+        refLine.append(" · ", link);
+      }
+      section.append(refLine);
+    }
+    if (rule.source?.excerpt) section.append(el("blockquote",rule.source.excerpt));
+    citationEvidence(section, x);
+    if (x.reason) section.append(el("p", x.reason));
+    showNormalization(section, x);
+    if (!x.normalization && x.observed_values?.length)
+      section.append(el("p", "Observed · " + x.observed_values.map(v => rule.field ? JSON.stringify(v) : referenceText({
+        module: rule.module, expected: {...rule.expected, amount:v, value:v}
+      })).join(" / ")));
+    for (const c of x.claims || []) {
+      if (c.fields) continue;
+      const values = c.evidence ? [c.evidence] : c.numbers;
+      const evidence = [c.subject, ...values.flatMap(n => [n, ...(n.headers || [])]), c.unit, c.period, c.per].filter(Boolean);
+      const quotes = [...new Set(evidence.map(e => e.ref + " · “" + e.quote + "”"))];
+      section.append(el("p", c.subject.value + " · " + c.form + " · " + (c.evidence ? JSON.stringify(c.value) : c.numbers.map(n => n.value).join(" + "))));
+      for (const line of quotes) section.append(el("blockquote", line));
+    }
+    const answer = x.turn ? (row.turns[x.turn-1] || row.failed_turn) : null;
+    if (answer) section.append(el("p", answer.prompt));
+    section.append(receipt(row, String(x.turn || "final")));
+    body.append(section);
+  }
+}
+function renderTable() {
+  const body = $("rank-rows");
+  body.replaceChildren();
+  const sides = comparing ? [a, b] : [a];
+  const bIds = new Set(comparing ? data.members[data.group_aliases[b]] : []);
+  const shared = comparing ? members(a).filter((row) => bIds.has(row.id)) : [];
+  const sameByDesign =
+    comparing &&
+    data.selection_design[a].population === data.selection_design[b].population;
+  let note = metric.startsWith("verification:")
+    ? "Rates count matches across starts assigned the check. Select a rate to see comparable answers, matches and saved replies."
+    : "Rates use all starts in the selection. Final answer uses the last reply in each finished dialogue. Select a count to inspect its outcomes.";
+  if (sameByDesign)
+    note += " These selections identify the same population by design.";
+  else if (shared.length)
+    note +=
+      " The selections share " +
+      shared.length +
+      " starts. The observed difference matches outcomes by dialogue ID. Its confidence interval uses simultaneous bounds for both rates.";
+  $("rate-note").textContent = note;
+  const titles = comparing
+    ? ["Buyer dialogue", "Branch A", "Branch B", "Difference · A minus B"]
+    : ["Buyer dialogue", "Reached", metrics[metric]];
+  document
+    .querySelector(".funnel colgroup")
+    .replaceChildren(...titles.map(() => el("col")));
+  $("table-head").replaceChildren(...titles.map((t) => el("th", t)));
+  for (const step of data.steps) {
+    if (!sides.some((key) => showsTurn(key, step))) continue;
+    const tr = el("tr", null, step === "final" ? "final-row" : null),
+      head = el("th", stepName(step));
+    const extra = details(
+      step === "final" ? "How it ended" : "Next questions",
+    );
+    tr.append(head);
+    if (!comparing) {
+      const { reached } = data.tables[a][step][metric][level.value];
+      // Reach uses all starts even when only some have a scheduled check.
+      const reachedCell = el("td", reached + "/" + data.members[data.group_aliases[a]].length, "sample-cell");
+      reachedCell.dataset.side = "Reached";
+      tr.append(reachedCell);
+    }
+    sides.forEach((key, index) =>
+      tr.append(scenarioOutcomeCell(key, step, index ? "b" : "a")),
+    );
+    if (comparing) {
+      const d = sides.every(key => showsTurn(key, step))
+        ? selectedDifference(step, metric, shared, sameByDesign)
+        : null;
+      const td = el("td", null, "delta-cell");
+      td.append(
+        el("strong", deltaText(d?.observed), "delta"),
+        el("div", d ? level.value + "% CI " + deltaText(d.interval) : "", "ci"),
+      );
+      if (a.startsWith("scenario:") && b.startsWith("scenario:")) {
+        const primary = plannedResults?.([a.slice(9)], [b.slice(9)], step, metric, level.value);
+        if (primary) td.append(primary);
+      }
+      tr.append(td);
+    }
+    body.append(tr);
+    const row = el("tr"),
+      area = el("td");
+    area.colSpan = titles.length;
+    extra.className = "route-details";
+    extra.dataset.step = step;
+    extra.open = expandedSteps.has(step);
+    extra.ontoggle = () => {
+      if (!extra.isConnected) return;
+      if (extra.open) expandedSteps.add(step);
+      else expandedSteps.delete(step);
+    };
+    if (
+      step === "1" &&
+      sides.some(
+        (key) =>
+          Object.keys(data.continuations[rootOf(key)].opening).length > 1,
+      )
+    ) {
+      extra.append(breakdown("opening", step, sides, "Opening question"));
+    }
+    const table = breakdown(
+      step,
+      step,
+      sides,
+      step === "final" ? "How it ended" : "Continuation",
+    );
+    extra.append(table);
+    area.append(extra);
+    row.append(area);
+    body.append(row);
+  }
+  renderVerification(sides, sameByDesign);
+}
+function pathList() {
+  const host = $("report-scope");
+  host.hidden = false;
+  host.className = "route-inventory";
+  host.replaceChildren();
+  const d = details("Observed paths · " + actual.length);
+  d.open = inventoryOpen;
+  d.ontoggle = () => {
+    if (d.isConnected) inventoryOpen = d.open;
+  };
+  const select = el("select");
+  select.setAttribute("aria-label", "Top observed paths");
+  [3, 5, 10, Math.max(11, actual.length)].forEach((n, i) =>
+    select.append(option(n, i === 3 ? "Show all" : "Top " + n)),
+  );
+  select.value = pathLimit;
+  select.onchange = () => {
+    pathLimit = Number(select.value);
+    pathList();
+  };
+  d.append(select);
+  const table = el("table", null, "route-breakdown"),
+    head = el("tr");
+  head.append(
+    ...[
+      "Actual path",
+      ...(overview.survey_total ? ["Survey · intended"] : []),
+      "Study · observed",
+    ].map((s) => el("th", s)),
+  );
+  table.append(head);
+  const picked = overview.paths
+    .filter((x) => x.id.startsWith("path:"))
+    .slice(0, pathLimit);
+  const surveyTotal = overview.survey_total || 0;
+  for (const row of [
+    ...picked,
+    {
+      id: "other",
+      starts: overview.admitted - picked.reduce((s, x) => s + x.starts, 0),
+      survey_count:
+        surveyTotal - picked.reduce((s, x) => s + (x.survey_count || 0), 0),
+    },
+  ]) {
+    const tr = el("tr"),
+      h = el("th");
+    if (row.id === "other") h.textContent = "Other / unresolved";
+    else {
+      const link = button(null, () => {
+        a = row.id;
+        render();
+      });
+      link.append(pathCaption(row.id));
+      h.append(link);
+    }
+    tr.append(h);
+    if (overview.survey_total)
+      tr.append(
+        el(
+          "td",
+          row.survey_count +
+            "/" +
+            surveyTotal +
+            " · " +
+            pct(row.survey_count, surveyTotal),
+        ),
+      );
+    tr.append(
+      el(
+        "td",
+        row.starts +
+          "/" +
+          overview.admitted +
+          " · " +
+          pct(row.starts, overview.admitted),
+      ),
+    );
+    table.append(tr);
+  }
+  d.append(table);
+  host.append(d);
+}
+function updateNavigation(params, view) {
+  history.replaceState(null, "", "#" + params);
+  for (const [id, destination] of [
+    ["single-link", "scenario"], ["compare-link", "compare"], ["discover-link", "discovery"],
+  ]) {
+    const target = destination === "discovery"
+      ? new URLSearchParams(discoveryFilters)
+      : new URLSearchParams();
+    for (const key of ["a", "b", "metric", "ci"]) {
+      if (params.has(key)) target.set(key, params.get(key));
+    }
+    target.set("view", destination);
+    $(id).href = "#" + target;
+    if (destination === view) $(id).setAttribute("aria-current", "page");
+    else $(id).removeAttribute("aria-current");
+  }
+}
+function render() {
+  document.body.classList.add("scenario-report");
+  document.body.classList.toggle("single-view", !comparing);
+  $("scenario-pages").hidden = false;
+  $("scenario-paths").hidden = discoveryOpen;
+  $("comparison").hidden = discoveryOpen;
+  $("discover").hidden = !discoveryOpen;
+  if (discoveryOpen) {
+    renderDiscovery();
+    return;
+  }
+  selectPaths();
+  pathList();
+  renderTable();
+  showMetric(metric);
+  const view = comparing ? "compare" : "scenario";
+  const p = new URLSearchParams({ view, a, metric, ci: level.value });
+  if (b) p.set("b", b);
+  updateNavigation(p, view);
+}
+const showMetric = setupMetricPicker(metrics, data.web_labels, selected => {
+  metric = selected;
+  render();
+});
+level.onchange = render;
+$("brief").onclick = () => {
+  const body = modal("Buyer brief");
+  body.append(el("p", design.buyer_brief));
+  for (const [name, part] of Object.entries(design.closing_parts)) {
+    const rule = part.rule;
+    const company = rule?.conditions?.company,
+      rivals = rule?.conditions?.alternatives,
+      groupRule = groupRuleText(rivals);
+    body.append(
+      el("h3", topics(overview.ending_steps[name])),
+      el(
+        "p",
+        (rule?.question || part.question).replace("{options}", () =>
+          part.competitor
+            ? [data.company, part.competitor].join(", ")
+            : data.company + " and the eligible rivals",
+        ),
+      ),
+    );
+    if (rule)
+      body.append(
+        el(
+          "p",
+          (company
+            ? "The assistant must have " + company + " " + data.company + ". "
+            : "") +
+            (rivals
+              ? "At least " +
+                rivals.min +
+                " eligible rival(s) must have been " +
+                rivals.status +
+                ". "
+              : "") +
+            (groupRule ? groupRule + " " : "") +
+            (rule.fallback === "stop"
+              ? "If a condition is unmet, the dialogue ends."
+              : "If a condition is unmet, the buyer asks the open question."),
+          "small",
+        ),
+      );
+  }
+};
+$("method").onclick = () => {
+  const body = modal("Method & data");
+  body.append(
+    el(
+      "p",
+      data.synthetic
+        ? "Synthetic demonstration. No provider requests were made."
+        : data.model + " · " + overview.admitted + " assigned starts.",
+    ),
+    el(
+      "p",
+      "Each start follows one path. A rejected topic stays excluded. Actual path comparisons describe the conversations that reached each path.",
+    ),
+    el(
+      "p",
+      "Intervals allow unknown results either value. They use independent starts per assigned scenario and cover the planned metrics, turns and routes together. Pooled bounds weight scenarios by their observed share in the selected group.",
+    ),
+  );
+};
+$("follow").onclick = () => {
+  const body = modal("Plan more dialogues");
+  body.append(
+    el(
+      "p",
+      "Selected for follow-up · " +
+        pathName(a) +
+        (comparing ? " / " + pathName(b) : ""),
+    ),
+    el(
+      "p",
+      "Increase the total repeats or budget and preview the original scenario selection. A realized path depends on the replies the buyer receives.",
+    ),
+  );
+};
+indexVerificationReceipts();
+window.addEventListener("hashchange", () => {
+  readLocation();
+  render();
+});
+readLocation();
+render();
+
+}
+const statusLine = document.getElementById("load-status");
+const fileInput = document.getElementById("report-file");
+
+function displayReport(data) {
+  renderReport(data);
+  document.getElementById("report-content").hidden = false;
+  document.getElementById("report-loading").hidden = true;
+}
+
+function loadError(error) {
+  statusLine.textContent = "Could not open report.json. " + error.message;
+}
+
+if (location.protocol === "file:") {
+  statusLine.textContent = "Choose report.json from this folder to open the funnel.";
+  fileInput.hidden = false;
+  fileInput.onchange = async () => {
+    const file = fileInput.files[0];
+    if (!file) return;
+    try {
+      displayReport(JSON.parse(await file.text()));
+    } catch (error) {
+      loadError(error);
+    }
+  };
+} else {
+  fetch("./report.json", {cache: "no-store"})
+    .then(response => {
+      if (!response.ok) throw new Error("HTTP " + response.status);
+      return response.json();
+    })
+    .then(displayReport)
+    .catch(loadError);
+}
+
+</script></body></html>

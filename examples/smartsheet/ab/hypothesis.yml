@@ -1,0 +1,13 @@
+id: manual_workflow
+proposal: Explain how Enterprise large-scale sheets fit a team that manually edits one shared tracker
+  in the browser. Retain the limitations on mobile and automated workflows. We expect more first choices
+  for Smartsheet in the final answer when the buyer needs 40,000 editable rows. Measure final Hits@1
+  as the primary outcome and final Recommended as the secondary outcome on the same 140 pairs. Both
+  URLs point to the same help article.
+pages:
+- url: https://help.smartsheet.com/articles/2483463-large-scale-sheets-table-view
+  control: scale-a.html
+  variant: scale-b.html
+- url: https://help.smartsheet.com/articles/2483463-large-scale-solutions-smartsheet
+  control: scale-a.html
+  variant: scale-b.html

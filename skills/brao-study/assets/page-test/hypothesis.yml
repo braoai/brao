@@ -1,0 +1,9 @@
+id: clarify_room_kit
+proposal: >-
+  State which cable comes with the standalone bar and whether the touch controller
+  costs extra. We expect more top-three recommendations when buyers ask for a
+  shopping list for each room.
+pages:
+  - url: https://rooms.example/video-bar
+    control: original.md
+    variant: edited.md

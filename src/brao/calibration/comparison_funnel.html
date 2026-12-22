@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Dialogue funnel · brao</title>
+<style>
+{{FUNNEL_STYLE}}
+{{DISCOVERY_STYLE}}
+</style>
+</head>
+<body>
+<div id="report-loading" role="status"><p id="load-status">Loading report…</p><input id="report-file" type="file" accept=".json,application/json" aria-label="Choose report.json" hidden></div>
+<div class="frame" id="report-content" hidden>
+<nav class="nav" aria-label="Report information"><span class="brand">brao</span><button class="text-btn" id="brief">Buyer brief</button><button class="text-btn" id="method">Method &amp; data</button></nav>
+<main>
+<header class="title"><h1 id="title">Dialogue funnel</h1><p class="meta" id="meta"></p></header>
+<details hidden id="primary-comparisons"></details>
+<nav id="scenario-pages" class="scenario-pages" aria-label="Report views" hidden><a id="single-link" href="#view=scenario">Scenario funnel</a><a id="compare-link" href="#view=compare">Compare scenarios</a><a id="discover-link" href="#view=discovery">Autodiscovery</a></nav>
+<section id="scenario-paths" aria-labelledby="paths-title">
+<div id="report-scope" class="controls" hidden></div>
+<div class="section-row" id="paths-heading"><h2 id="paths-title">Compare buyer paths</h2><button class="outline" id="swap">Swap paths</button></div>
+<div class="path-grid" id="paths"></div>
+<p class="hint" id="path-hint"></p>
+</section>
+<section class="section" aria-labelledby="funnel-title" id="comparison">
+<div class="section-row" id="answers-heading"><h2 id="funnel-title">Answer by answer</h2><div class="controls" id="funnel-controls">
+<div class="seg metric-tabs" role="group" aria-label="Funnel metric"><button id="metric-r" type="button">Recommended</button><select id="metric-rank" aria-label="Shortlist position" hidden><option value="" disabled selected>Hits@k</option></select><button id="metric-m" type="button">Mentioned</button><select id="metric-check" aria-label="Verification" hidden><option value="" disabled selected>Verification</option></select><select id="metric-web" aria-label="Web evidence"><option value="" disabled selected>Web evidence</option></select></div>
+<select id="metric-compact" class="metric-compact confidence" aria-label="Funnel metric"></select>
+<label class="sr-only" for="level">Simultaneous confidence level</label><select id="level" class="confidence"><option value="90">90% interval</option><option value="95">95% interval</option></select>
+</div></div>
+<table class="funnel" aria-label="Visibility by answer and buyer path"><colgroup><col><col><col><col></colgroup><thead><tr id="table-head"></tr></thead><tbody id="closing-rows" aria-label="Observed closing questions" hidden></tbody><tbody id="rank-rows" aria-label="Answer outcomes"></tbody></table>
+{{AB_SENSITIVITY}}
+<details id="verification" open hidden><summary>Verification</summary><div id="verification-results"></div></details>
+<div class="funnel-footer"><p class="footnote" id="rate-note"></p><button class="outline" id="follow">Plan more dialogues</button></div>
+
+</section>
+{{DISCOVERY_VIEW}}
+</main></div>
+<dialog id="dialog" aria-labelledby="dialog-title"><div class="dialog-head"><h2 id="dialog-title"></h2><button class="outline" id="close">Close</button></div><div class="dialog-body" id="dialog-body"></div></dialog>
+<script>
+"use strict";
+function renderReport(data) {
+const searchModeLabel = mode => ({{SEARCH_MODE_LABELS}})[mode] ?? mode;
+const buyerModeLabel = mode => mode === "adaptive" || mode === "scripted"
+  ? mode + " buyer" : "Buyer mode not recorded";
+{{COMPARISON_UI}}
+{{PRIMARY_RESULTS}}
+{{COMPARISON_SUPPORT}}
+{{COMPARISON_VIEW}}
+}
+{{REPORT_LOADER}}
+</script></body></html>

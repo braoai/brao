@@ -1,0 +1,6 @@
+groups:
+  team:
+    - {id: small_team, text: Small team, check: Is it suitable for a small team?}
+  compliance:
+    - {id: soc2_type2, text: SOC 2 Type II, check: Is the attestation stated?}
+    - {id: eu_residency, text: EU data residency, check: Is an EU region available?}

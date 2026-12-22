@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "HypothesisPage": {
+      "additionalProperties": false,
+      "properties": {
+        "url": {
+          "description": "Final URL of the page to test in graybox.",
+          "title": "Url",
+          "type": "string"
+        },
+        "control": {
+          "description": "Original UTF-8 HTML, Markdown or text file, relative to this YAML file.",
+          "title": "Control",
+          "type": "string"
+        },
+        "variant": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Edited UTF-8 file in the control format. Required for HTML.",
+          "title": "Variant"
+        }
+      },
+      "required": [
+        "url",
+        "control"
+      ],
+      "title": "HypothesisPage",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "One hypothesis tested as a single coordinated change to the listed pages.",
+  "properties": {
+    "id": {
+      "title": "Id",
+      "type": "string"
+    },
+    "proposal": {
+      "description": "The change and the expected buyer outcome.",
+      "title": "Proposal",
+      "type": "string"
+    },
+    "pages": {
+      "items": {
+        "$ref": "#/$defs/HypothesisPage"
+      },
+      "minItems": 1,
+      "title": "Pages",
+      "type": "array"
+    }
+  },
+  "required": [
+    "id",
+    "proposal",
+    "pages"
+  ],
+  "title": "PageHypothesis",
+  "type": "object"
+}

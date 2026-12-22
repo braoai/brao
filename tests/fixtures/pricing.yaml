@@ -1,0 +1,67 @@
+# Prices for the cost ledger and forecasts, shared by every config of the study.
+# Each entry comes from the provider's official pricing page, with its `source` URL and the date it
+# was `checked`. Nothing is fetched at run time and a missing price is never guessed: live stages
+# refuse to run until every model and tool they use is listed here. `valid_until`: the last day a
+# price applies when the page announces a change; live stages refuse to run after it.
+version: "0.1"
+currency: USD
+
+models:                                 # USD per million tokens (standard tier)
+  anthropic/claude-sonnet-5-5:
+    input_per_mtok: 2.0
+    output_per_mtok: 10.0
+    cache_read_per_mtok: 0.10           # 0.05x base input on Sonnet 5.5 (footnote on the page)
+    cache_write_per_mtok: 2.50          # 5-minute cache writes
+    source: https://platform.claude.com/docs/en/about-claude/pricing
+    checked: 2026-11-09
+  openai/gpt-6-luna:
+    input_per_mtok: 0.10
+    output_per_mtok: 0.50
+    cache_read_per_mtok: 0.01
+    cache_write_per_mtok: 0.125         # 30-minute retention
+    long_context:
+      above_tokens: 272000
+      input_per_mtok: 0.20
+      output_per_mtok: 0.75
+      cache_read_per_mtok: 0.02
+      cache_write_per_mtok: 0.25
+    source: https://developers.openai.com/api/docs/models/gpt-6-luna
+    checked: 2026-12-14
+  openai/gpt-6.1-sol:
+    input_per_mtok: 2.0
+    output_per_mtok: 10.0               # reasoning tokens are billed as output
+    cache_read_per_mtok: 0.10
+    cache_write_per_mtok: 2.50          # 30-minute retention
+    long_context:                       # the whole request, when the prompt exceeds 272K tokens
+      above_tokens: 272000
+      input_per_mtok: 4.0
+      output_per_mtok: 15.0
+      cache_read_per_mtok: 0.20
+      cache_write_per_mtok: 5.0
+    source: https://developers.openai.com/api/docs/pricing
+    checked: 2026-11-09
+  gemini/gemini-3.8-flash:
+    input_per_mtok: 0.75
+    output_per_mtok: 3.75               # including thinking tokens
+    cache_read_per_mtok: 0.075
+    source: https://aistudio.google.com/docs/pricing#gemini-3.8-flash
+    checked: 2026-11-09
+    valid_until: 2026-12-31             # 1.50 / 7.50 / 0.15 from 2027-01-01
+
+tools:                                  # USD per 1000 calls
+  anthropic_web_search:                 # per search
+    per_1k: 10.0
+    source: https://platform.claude.com/docs/en/about-claude/pricing
+    checked: 2026-11-09
+  anthropic_web_fetch:                  # no charge beyond the tokens of the fetched content
+    per_1k: 0.0
+    source: https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-fetch-tool
+    checked: 2026-11-09
+  openai_web_search:                    # per search call; search content tokens at model rates
+    per_1k: 10.0
+    source: https://developers.openai.com/api/docs/pricing
+    checked: 2026-11-09
+
+search_apis:
+  google_serp: {per_1k: 1.0, source: https://serper.dev/, checked: 2026-11-19}
+  brave: {per_1k: 5.0, source: https://brave.com/search/api/, checked: 2026-12-14}

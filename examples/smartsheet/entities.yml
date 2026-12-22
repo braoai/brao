@@ -1,0 +1,84 @@
+schema:
+  provider: {type: string, description: "Company publishing the product. Use the vendor, not a reseller."}
+  product: {type: string, description: "The editable work management or database product. Keep the product name. Omit plans, views and seat types."}
+matching: {fallback: [product]}
+dictionaries:
+  provider:
+    smartsheet: ["Smartsheet", "Smartsheet Inc."]
+    airtable: ["Airtable", "Formagrid"]
+    monday: ["monday.com", "Monday"]
+    coda: ["Coda", "Grammarly", "Superhuman"]
+    microsoft: ["Microsoft", "MS", "Microsoft 365"]
+    google: ["Google", "Google Workspace"]
+    notion: ["Notion", "Notion Labs"]
+    clickup: ["ClickUp"]
+    baserow: ["Baserow"]
+    rows: ["Rows"]
+    quickbase: ["Quickbase"]
+    wrike: ["Wrike"]
+entities:
+  smartsheet:
+    display_name: "Smartsheet"
+    provider: smartsheet
+    product: ["Smartsheet", "Smartsheet Enterprise", "Smartsheet Table View"]
+    domains: ["smartsheet.com"]
+  airtable:
+    display_name: "Airtable"
+    provider: airtable
+    product: ["Airtable", "Airtable Business", "Airtable Enterprise Scale"]
+    domains: ["airtable.com"]
+  monday:
+    display_name: "monday.com"
+    provider: monday
+    product: ["monday.com", "Monday", "Monday Work Management", "monday.com Work Management", "monday.com (Work Management)"]
+    domains: ["monday.com"]
+  coda:
+    display_name: "Coda"
+    provider: coda
+    product: ["Coda", "Coda.io"]
+    domains: ["coda.io"]
+  lists:
+    display_name: "Microsoft Lists"
+    provider: microsoft
+    product: ["Microsoft Lists", "Lists", "SharePoint Lists", "Microsoft SharePoint Lists", "SharePoint Online Lists"]
+    url_patterns: ["support.microsoft.com/*lists*", "learn.microsoft.com/*sharepoint*", "microsoft.com/*lists*"]
+  excel:
+    display_name: "Microsoft Excel"
+    provider: microsoft
+    product: ["Microsoft Excel", "Excel", "Excel Online", "Excel for the web"]
+    url_patterns: ["support.microsoft.com/*excel*", "microsoft.com/*excel*"]
+  sheets:
+    display_name: "Google Sheets"
+    provider: google
+    product: ["Google Sheets", "Sheets"]
+    url_patterns: ["support.google.com/docs/*", "workspace.google.com/*sheets*"]
+  notion:
+    display_name: "Notion"
+    provider: notion
+    product: ["Notion", "Notion databases"]
+    domains: ["notion.com", "notion.so"]
+  clickup:
+    display_name: "ClickUp"
+    provider: clickup
+    product: ["ClickUp"]
+    domains: ["clickup.com"]
+  baserow:
+    display_name: "Baserow"
+    provider: baserow
+    product: ["Baserow", "Baserow Cloud"]
+    domains: ["baserow.io"]
+  rowbase:
+    display_name: "Rows"
+    provider: rows
+    product: ["Rows", "Rows.com"]
+    domains: ["rows.com"]
+  quickbase:
+    display_name: "Quickbase"
+    provider: quickbase
+    product: ["Quickbase"]
+    domains: ["quickbase.com"]
+  wrike:
+    display_name: "Wrike"
+    provider: wrike
+    product: ["Wrike"]
+    domains: ["wrike.com"]

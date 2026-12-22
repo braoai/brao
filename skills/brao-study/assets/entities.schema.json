@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "Attribute": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "string",
+          "title": "Type",
+          "type": "string"
+        },
+        "description": {
+          "title": "Description",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "description"
+      ],
+      "title": "Attribute",
+      "type": "object"
+    },
+    "Matching": {
+      "additionalProperties": false,
+      "properties": {
+        "fallback": {
+          "description": "Minimum fields for nulls. Every supplied value must match.",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Fallback",
+          "type": "array"
+        }
+      },
+      "required": [
+        "fallback"
+      ],
+      "title": "Matching",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "additionalProperties": {
+        "$ref": "#/$defs/Attribute"
+      },
+      "minProperties": 1,
+      "title": "Schema",
+      "type": "object"
+    },
+    "matching": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Matching"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "dictionaries": {
+      "additionalProperties": {
+        "additionalProperties": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "type": "object"
+      },
+      "title": "Dictionaries",
+      "type": "object"
+    },
+    "entities": {
+      "additionalProperties": {
+        "additionalProperties": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          ]
+        },
+        "type": "object"
+      },
+      "minProperties": 1,
+      "title": "Entities",
+      "type": "object"
+    }
+  },
+  "required": [
+    "schema",
+    "entities"
+  ],
+  "title": "EntitiesFile",
+  "type": "object"
+}

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Search agreement · brao</title>
+<style>
+{{FUNNEL_STYLE}}
+.agreement .section {margin-bottom:2rem}
+.agreement .mode-name {font-size:clamp(17px,2vw,22px);font-weight:620}
+.agreement .section-row select {max-width:100%}
+.agreement table.evidence {width:100%;border-collapse:collapse;font-size:14px}
+.agreement .evidence td,.agreement .evidence th {padding:7px 10px 7px 0;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+.agreement .evidence td:first-child {overflow-wrap:anywhere}
+.agreement details>summary {cursor:pointer;font-weight:550}
+.agreement .drill {border-bottom:1px solid var(--rule);padding:4px 0 10px}
+.agreement .drill>summary,.agreement .pair>summary {font-size:13px;color:var(--muted)}
+.agreement .pair {padding:5px 0;border-top:1px solid var(--rule)}
+.agreement .url-columns,.agreement .reply-columns {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:12px 0}
+.agreement .reply-columns {grid-template-columns:repeat(2,minmax(0,1fr))}
+.agreement .url-columns a,.agreement .reply-columns p,.agreement .wrap {overflow-wrap:anywhere}
+.agreement ul {padding-left:18px}
+.agreement .verbatim {white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:14px;max-height:30rem;overflow:auto}
+.agreement .info {font-size:13px;color:var(--muted);margin:7px 0}
+.agreement .table-scroll {overflow:auto}
+.agreement .step {margin-bottom:0}
+.agreement .step thead,.agreement .step colgroup {display:table-header-group}
+.agreement .step colgroup {display:table-column-group}
+.agreement .final-row {background:#e8edeb;border-top:2px solid #72837b}
+.agreement .final-row>th {padding-left:10px;border-left:3px solid #477063}
+.agreement .controls .seg {flex-wrap:wrap}
+@media(max-width:600px){
+  .agreement .path-grid,.agreement .url-columns,.agreement .reply-columns{grid-template-columns:1fr}
+  .agreement .funnel{display:table;min-width:570px}
+  .agreement .funnel tr{display:table-row}
+  .agreement .funnel th,.agreement .funnel td{display:table-cell}
+}
+</style></head>
+<body>
+<div id="report-loading" role="status"><p id="load-status">Loading report…</p><input id="report-file" type="file" accept=".json,application/json" aria-label="Choose report.json" hidden></div>
+<main id="report-content" class="frame agreement" hidden>
+<nav class="nav"><span class="brand">brao</span><a href="#diagnostics">Collection diagnostics</a></nav>
+<header class="title"><h1 id="title">Search agreement</h1><p class="meta" id="meta"></p></header>
+<div class="section-row"><label>Assigned scenario <select id="scope" class="confidence"></select></label></div>
+<div class="path-grid" id="arms"></div>
+<details class="section" id="calibration"><summary>Overall agreement</summary><div id="calibration-values"></div></details>
+<section class="section" aria-labelledby="answers-title">
+<div class="section-row"><h2 id="answers-title">Answer by answer</h2><div id="metrics" class="controls" aria-label="Agreement metric"></div></div>
+<p class="info" id="description"></p><div id="steps"></div></section>
+<section class="section" id="diagnostics"><h2>Collection diagnostics</h2><p id="collection"></p><div id="issues"></div></section>
+</main><script>
+{{PRODUCT_GRADES}}
+{{AGREEMENT_VIEW}}
+{{REPORT_LOADER}}
+</script></body></html>

@@ -1,0 +1,1988 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "AgreementDesign": {
+      "additionalProperties": false,
+      "properties": {
+        "rmse_width_pp": {
+          "default": 10.0,
+          "exclusiveMinimum": 0,
+          "maximum": 100,
+          "title": "Rmse Width Pp",
+          "type": "number"
+        },
+        "checkpoint_usd": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Checkpoint Usd"
+        }
+      },
+      "title": "AgreementDesign",
+      "type": "object"
+    },
+    "AlternativeCondition": {
+      "additionalProperties": false,
+      "properties": {
+        "min": {
+          "default": 1,
+          "minimum": 1,
+          "title": "Min",
+          "type": "integer"
+        },
+        "status": {
+          "default": "mentioned",
+          "enum": [
+            "mentioned",
+            "recommended"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "groups": {
+          "anyOf": [
+            {
+              "enum": [
+                "any",
+                "other",
+                "same"
+              ],
+              "type": "string"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1,
+              "type": "array"
+            },
+            {
+              "additionalProperties": {
+                "anyOf": [
+                  {
+                    "enum": [
+                      "same",
+                      "other"
+                    ],
+                    "type": "string"
+                  },
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "minItems": 1,
+                    "type": "array"
+                  }
+                ]
+              },
+              "minProperties": 1,
+              "type": "object"
+            }
+          ],
+          "default": "any",
+          "description": "Apply all field comparisons before min and priority.",
+          "title": "Groups"
+        },
+        "unknown_groups": {
+          "anyOf": [
+            {
+              "enum": [
+                "keep",
+                "exclude"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "For field rules using other, exclude unknown values by default.",
+          "title": "Unknown Groups"
+        }
+      },
+      "title": "AlternativeCondition",
+      "type": "object"
+    },
+    "AnalysisPlan": {
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "default": "fixed",
+          "enum": [
+            "fixed",
+            "sequential"
+          ],
+          "title": "Method",
+          "type": "string"
+        },
+        "confidence": {
+          "anyOf": [
+            {
+              "exclusiveMaximum": 100,
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Confidence"
+        },
+        "half_width_pp": {
+          "anyOf": [
+            {
+              "exclusiveMaximum": 100,
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Half Width Pp"
+        },
+        "repeats": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Repeats"
+        },
+        "primary_comparisons": {
+          "items": {
+            "$ref": "#/$defs/PrimaryComparison"
+          },
+          "minItems": 1,
+          "title": "Primary Comparisons",
+          "type": "array"
+        }
+      },
+      "required": [
+        "primary_comparisons"
+      ],
+      "title": "AnalysisPlan",
+      "type": "object"
+    },
+    "Answer": {
+      "additionalProperties": false,
+      "properties": {
+        "k": {
+          "default": 3,
+          "exclusiveMinimum": 0,
+          "title": "K",
+          "type": "integer"
+        },
+        "extractor_prompt": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Extractor Prompt"
+        }
+      },
+      "title": "Answer",
+      "type": "object"
+    },
+    "Budget": {
+      "additionalProperties": false,
+      "properties": {
+        "pricing": {
+          "title": "Pricing",
+          "type": "string"
+        },
+        "usd_total": {
+          "exclusiveMinimum": 0,
+          "title": "Usd Total",
+          "type": "number"
+        },
+        "usd_per_provider": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Usd Per Provider"
+        },
+        "confirm_above_usd": {
+          "minimum": 0,
+          "title": "Confirm Above Usd",
+          "type": "number"
+        }
+      },
+      "required": [
+        "pricing",
+        "usd_total",
+        "confirm_above_usd"
+      ],
+      "title": "Budget",
+      "type": "object"
+    },
+    "CalibrationReport": {
+      "additionalProperties": false,
+      "properties": {
+        "out": {
+          "title": "Out",
+          "type": "string"
+        },
+        "hits_at": {
+          "default": [
+            1,
+            3
+          ],
+          "items": {
+            "exclusiveMinimum": 0,
+            "type": "integer"
+          },
+          "title": "Hits At",
+          "type": "array",
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "out"
+      ],
+      "title": "CalibrationReport",
+      "type": "object"
+    },
+    "CategoryInfo": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "entities": {
+          "title": "Entities",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "entities"
+      ],
+      "title": "CategoryInfo",
+      "type": "object"
+    },
+    "CitationRule": {
+      "additionalProperties": false,
+      "description": "Legacy answer-link rule for saved studies.",
+      "properties": {
+        "any_of": {
+          "description": "One matching page satisfies the check for that event.",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Any Of",
+          "type": "array",
+          "uniqueItems": true
+        },
+        "type": {
+          "const": "citations",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "any_of",
+        "type"
+      ],
+      "title": "CitationRule",
+      "type": "object"
+    },
+    "ComparisonConditions": {
+      "additionalProperties": false,
+      "properties": {
+        "company": {
+          "default": "mentioned",
+          "enum": [
+            "mentioned",
+            "recommended"
+          ],
+          "title": "Company",
+          "type": "string"
+        },
+        "alternatives": {
+          "$ref": "#/$defs/AlternativeCondition"
+        },
+        "vendors": {
+          "additionalProperties": {
+            "enum": [
+              "mentioned",
+              "recommended"
+            ],
+            "type": "string"
+          },
+          "title": "Vendors",
+          "type": "object"
+        }
+      },
+      "title": "ComparisonConditions",
+      "type": "object"
+    },
+    "Competitor": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "aliases": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Aliases",
+          "type": "array"
+        },
+        "main_competitor": {
+          "default": false,
+          "title": "Main Competitor",
+          "type": "boolean"
+        },
+        "suggested_by_seller": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Suggested By Seller"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "Competitor",
+      "type": "object"
+    },
+    "CompetitorBranch": {
+      "additionalProperties": false,
+      "properties": {
+        "conditions": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ComparisonConditions"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "max_options": {
+          "anyOf": [
+            {
+              "maximum": 4,
+              "minimum": 2,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Total choices including the seller for mentioned selection. Defaults to 3.",
+          "title": "Max Options"
+        },
+        "priority": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Priority"
+        },
+        "question": {
+          "title": "Question",
+          "type": "string"
+        },
+        "selection": {
+          "default": "fixed",
+          "enum": [
+            "fixed",
+            "random",
+            "mentioned"
+          ],
+          "title": "Selection",
+          "type": "string"
+        },
+        "count": {
+          "anyOf": [
+            {
+              "maximum": 3,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Number of rivals for random selection.",
+          "title": "Count"
+        }
+      },
+      "required": [
+        "question"
+      ],
+      "title": "CompetitorBranch",
+      "type": "object"
+    },
+    "DecisionModule": {
+      "additionalProperties": false,
+      "description": "An open final question in the buyer's own words.",
+      "properties": {
+        "label": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Label"
+        },
+        "verify": {
+          "description": "Named rules to check on the answer to this question.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Verify",
+          "type": "array",
+          "uniqueItems": true
+        },
+        "selection": {
+          "const": "decision",
+          "title": "Selection",
+          "type": "string"
+        },
+        "question": {
+          "title": "Question",
+          "type": "string"
+        }
+      },
+      "required": [
+        "selection",
+        "question"
+      ],
+      "title": "DecisionModule",
+      "type": "object"
+    },
+    "Enumeration": {
+      "additionalProperties": false,
+      "properties": {
+        "modules": {
+          "description": "Text modules to permute, in the order used to generate the first path.",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Modules",
+          "type": "array",
+          "uniqueItems": true
+        },
+        "shared": {
+          "items": {
+            "$ref": "#/$defs/SharedModule"
+          },
+          "title": "Shared",
+          "type": "array"
+        },
+        "max_buyer_turns": {
+          "anyOf": [
+            {
+              "minimum": 2,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Max Buyer Turns"
+        },
+        "dialogue_lengths": {
+          "anyOf": [
+            {
+              "items": {
+                "minimum": 2,
+                "type": "integer"
+              },
+              "minItems": 1,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Dialogue Lengths"
+        },
+        "schedules": {
+          "anyOf": [
+            {
+              "additionalProperties": {
+                "items": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "minItems": 1,
+                  "type": "array"
+                },
+                "type": "array"
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Schedules"
+        },
+        "competitor_branch": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CompetitorBranch"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "modules"
+      ],
+      "title": "Enumeration",
+      "type": "object"
+    },
+    "FieldSchema": {
+      "additionalProperties": false,
+      "description": "Supported scalar assertions from JSON Schema 2020-12.",
+      "properties": {
+        "type": {
+          "enum": [
+            "integer",
+            "number",
+            "string",
+            "boolean"
+          ],
+          "title": "Type",
+          "type": "string"
+        },
+        "format": {
+          "default": null,
+          "enum": [
+            "date",
+            "date-time"
+          ],
+          "title": "Format",
+          "type": "string"
+        },
+        "description": {
+          "default": null,
+          "title": "Description",
+          "type": "string"
+        },
+        "const": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "default": null,
+          "title": "Const"
+        },
+        "eq": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "default": null,
+          "title": "Eq"
+        },
+        "enum": {
+          "default": null,
+          "items": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              }
+            ]
+          },
+          "minItems": 1,
+          "title": "Enum",
+          "type": "array"
+        },
+        "minimum": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "default": null,
+          "title": "Minimum"
+        },
+        "maximum": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "default": null,
+          "title": "Maximum"
+        },
+        "exclusiveMinimum": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "default": null,
+          "title": "Exclusiveminimum"
+        },
+        "exclusiveMaximum": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "default": null,
+          "title": "Exclusivemaximum"
+        },
+        "minLength": {
+          "default": null,
+          "minimum": 0,
+          "title": "Minlength",
+          "type": "integer"
+        },
+        "maxLength": {
+          "default": null,
+          "minimum": 0,
+          "title": "Maxlength",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "title": "FieldSchema",
+      "type": "object"
+    },
+    "FieldsRule": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "factual",
+          "title": "Type",
+          "type": "string"
+        },
+        "scope": {
+          "default": [
+            "answer"
+          ],
+          "description": "Check the named source at each document stage or the assistant answer.",
+          "items": {
+            "enum": [
+              "native",
+              "raw",
+              "extracted",
+              "delivered",
+              "filtered",
+              "answer"
+            ],
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Scope",
+          "type": "array",
+          "uniqueItems": true
+        },
+        "claim": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Claim"
+        },
+        "source": {
+          "$ref": "#/$defs/ReferenceSource"
+        },
+        "fields": {
+          "additionalProperties": {
+            "$ref": "#/$defs/FieldSchema"
+          },
+          "minProperties": 1,
+          "title": "Fields",
+          "type": "object"
+        }
+      },
+      "required": [
+        "type",
+        "source",
+        "fields"
+      ],
+      "title": "FieldsRule",
+      "type": "object"
+    },
+    "FixedComparisonModule": {
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Label"
+        },
+        "verify": {
+          "description": "Named rules to check on the answer to this question.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Verify",
+          "type": "array",
+          "uniqueItems": true
+        },
+        "question": {
+          "title": "Question",
+          "type": "string"
+        },
+        "selection": {
+          "const": "fixed",
+          "title": "Selection",
+          "type": "string"
+        },
+        "competitor": {
+          "title": "Competitor",
+          "type": "string"
+        }
+      },
+      "required": [
+        "question",
+        "selection",
+        "competitor"
+      ],
+      "title": "FixedComparisonModule",
+      "type": "object"
+    },
+    "GatedFinal": {
+      "additionalProperties": false,
+      "properties": {
+        "at": {
+          "const": "final_turn",
+          "title": "At",
+          "type": "string"
+        },
+        "when_asked": {
+          "description": "Question module that the buyer must actually have asked.",
+          "title": "When Asked",
+          "type": "string"
+        }
+      },
+      "required": [
+        "at",
+        "when_asked"
+      ],
+      "title": "GatedFinal",
+      "type": "object"
+    },
+    "MentionedComparisonModule": {
+      "additionalProperties": false,
+      "properties": {
+        "conditions": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ComparisonConditions"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "max_options": {
+          "anyOf": [
+            {
+              "maximum": 4,
+              "minimum": 2,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Total choices including the seller for mentioned selection. Defaults to 3.",
+          "title": "Max Options"
+        },
+        "priority": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Priority"
+        },
+        "label": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Label"
+        },
+        "verify": {
+          "description": "Named rules to check on the answer to this question.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Verify",
+          "type": "array",
+          "uniqueItems": true
+        },
+        "question": {
+          "title": "Question",
+          "type": "string"
+        },
+        "selection": {
+          "const": "mentioned",
+          "title": "Selection",
+          "type": "string"
+        },
+        "fallback": {
+          "default": "stop",
+          "description": "Stop or ask the named decision module when conditions are unmet.",
+          "title": "Fallback",
+          "type": "string"
+        }
+      },
+      "required": [
+        "question",
+        "selection"
+      ],
+      "title": "MentionedComparisonModule",
+      "type": "object"
+    },
+    "ModelRoles": {
+      "additionalProperties": false,
+      "description": "One assistant under study and the models assigned to its supporting tasks.",
+      "properties": {
+        "assistant": {
+          "description": "OpenAI or Anthropic assistant whose answers the study measures.",
+          "pattern": "^(?:anthropic|openai)/\\S+$",
+          "title": "Assistant",
+          "type": "string"
+        },
+        "reasoning": {
+          "description": "Reasoning effort for the measured assistant.",
+          "enum": [
+            "low",
+            "medium",
+            "high"
+          ],
+          "title": "Reasoning",
+          "type": "string"
+        },
+        "buyer": {
+          "description": "Adaptive buyer deciding which follow-ups are appropriate.",
+          "title": "Buyer",
+          "type": "string"
+        },
+        "extractor": {
+          "description": "A different provider to parse the assistant's replies.",
+          "title": "Extractor",
+          "type": "string"
+        },
+        "verifier": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Required for factual verification.",
+          "title": "Verifier"
+        }
+      },
+      "required": [
+        "assistant",
+        "reasoning",
+        "buyer",
+        "extractor"
+      ],
+      "title": "ModelRoles",
+      "type": "object"
+    },
+    "PageAudit": {
+      "additionalProperties": false,
+      "description": "Apply the same reference facts to each explicitly listed document.",
+      "properties": {
+        "urls": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Urls",
+          "type": "array",
+          "uniqueItems": true
+        },
+        "verify": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Verify",
+          "type": "array",
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "urls",
+        "verify"
+      ],
+      "title": "PageAudit",
+      "type": "object"
+    },
+    "Price": {
+      "additionalProperties": false,
+      "properties": {
+        "amount": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Amount"
+        },
+        "currency": {
+          "pattern": "^[A-Z]{3}$",
+          "title": "Currency",
+          "type": "string"
+        },
+        "period": {
+          "default": null,
+          "enum": [
+            "month",
+            "year",
+            "week",
+            "day",
+            "one_time"
+          ],
+          "title": "Period",
+          "type": "string"
+        },
+        "per": {
+          "$ref": "#/$defs/PriceBasis",
+          "default": null,
+          "title": "Per"
+        }
+      },
+      "required": [
+        "amount",
+        "currency"
+      ],
+      "title": "Price",
+      "type": "object"
+    },
+    "PriceBasis": {
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Value"
+        },
+        "unit": {
+          "title": "Unit",
+          "type": "string"
+        }
+      },
+      "required": [
+        "value",
+        "unit"
+      ],
+      "title": "PriceBasis",
+      "type": "object"
+    },
+    "PriceRule": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "factual",
+          "title": "Type",
+          "type": "string"
+        },
+        "scope": {
+          "default": [
+            "answer"
+          ],
+          "description": "Check the named source at each document stage or the assistant answer.",
+          "items": {
+            "enum": [
+              "native",
+              "raw",
+              "extracted",
+              "delivered",
+              "filtered",
+              "answer"
+            ],
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Scope",
+          "type": "array",
+          "uniqueItems": true
+        },
+        "claim": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Claim"
+        },
+        "source": {
+          "$ref": "#/$defs/ReferenceSource"
+        },
+        "module": {
+          "const": "price",
+          "title": "Module",
+          "type": "string"
+        },
+        "expected": {
+          "$ref": "#/$defs/Price"
+        }
+      },
+      "required": [
+        "type",
+        "source",
+        "module",
+        "expected"
+      ],
+      "title": "PriceRule",
+      "type": "object"
+    },
+    "PrimaryComparison": {
+      "additionalProperties": false,
+      "properties": {
+        "a": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "A"
+        },
+        "b": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "B"
+        },
+        "scope": {
+          "default": "paths",
+          "enum": [
+            "paths",
+            "openings"
+          ],
+          "title": "Scope",
+          "type": "string"
+        },
+        "metric": {
+          "title": "Metric",
+          "type": "string"
+        },
+        "turn": {
+          "anyOf": [
+            {
+              "const": "final",
+              "type": "string"
+            },
+            {
+              "exclusiveMinimum": 0,
+              "type": "integer"
+            }
+          ],
+          "default": "final",
+          "title": "Turn"
+        }
+      },
+      "required": [
+        "metric"
+      ],
+      "title": "PrimaryComparison",
+      "type": "object"
+    },
+    "Quantity": {
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Value"
+        },
+        "unit": {
+          "title": "Unit",
+          "type": "string"
+        }
+      },
+      "required": [
+        "value",
+        "unit"
+      ],
+      "title": "Quantity",
+      "type": "object"
+    },
+    "QuantityRule": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "factual",
+          "title": "Type",
+          "type": "string"
+        },
+        "scope": {
+          "default": [
+            "answer"
+          ],
+          "description": "Check the named source at each document stage or the assistant answer.",
+          "items": {
+            "enum": [
+              "native",
+              "raw",
+              "extracted",
+              "delivered",
+              "filtered",
+              "answer"
+            ],
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Scope",
+          "type": "array",
+          "uniqueItems": true
+        },
+        "claim": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Claim"
+        },
+        "source": {
+          "$ref": "#/$defs/ReferenceSource"
+        },
+        "module": {
+          "const": "quantity",
+          "title": "Module",
+          "type": "string"
+        },
+        "expected": {
+          "$ref": "#/$defs/Quantity"
+        }
+      },
+      "required": [
+        "type",
+        "source",
+        "module",
+        "expected"
+      ],
+      "title": "QuantityRule",
+      "type": "object"
+    },
+    "RecordField": {
+      "additionalProperties": false,
+      "description": "Neutral extraction schema. The reference stays with the local grader.",
+      "properties": {
+        "type": {
+          "enum": [
+            "integer",
+            "number",
+            "string",
+            "boolean"
+          ],
+          "title": "Type",
+          "type": "string"
+        },
+        "format": {
+          "default": null,
+          "enum": [
+            "date",
+            "date-time"
+          ],
+          "title": "Format",
+          "type": "string"
+        },
+        "description": {
+          "default": null,
+          "title": "Description",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "title": "RecordField",
+      "type": "object"
+    },
+    "RecordRule": {
+      "additionalProperties": false,
+      "description": "One fact per assertion, optionally selected by a tuple of context fields.",
+      "properties": {
+        "type": {
+          "const": "factual",
+          "title": "Type",
+          "type": "string"
+        },
+        "scope": {
+          "default": [
+            "answer"
+          ],
+          "description": "Check the named source at each document stage or the assistant answer.",
+          "items": {
+            "enum": [
+              "native",
+              "raw",
+              "extracted",
+              "delivered",
+              "filtered",
+              "answer"
+            ],
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Scope",
+          "type": "array",
+          "uniqueItems": true
+        },
+        "claim": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Claim"
+        },
+        "source": {
+          "$ref": "#/$defs/ReferenceSource"
+        },
+        "schema": {
+          "additionalProperties": {
+            "$ref": "#/$defs/RecordField"
+          },
+          "minProperties": 1,
+          "title": "Schema",
+          "type": "object"
+        },
+        "by": {
+          "description": "Select the applicable assertion by these fields before comparing its values.",
+          "items": {
+            "type": "string"
+          },
+          "title": "By",
+          "type": "array",
+          "uniqueItems": true
+        },
+        "expected": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              }
+            ]
+          },
+          "minProperties": 1,
+          "title": "Expected",
+          "type": "object"
+        }
+      },
+      "required": [
+        "type",
+        "source",
+        "schema",
+        "expected"
+      ],
+      "title": "RecordRule",
+      "type": "object"
+    },
+    "ReferenceSource": {
+      "additionalProperties": false,
+      "properties": {
+        "url": {
+          "title": "Url",
+          "type": "string"
+        },
+        "as_of": {
+          "format": "date",
+          "title": "As Of",
+          "type": "string"
+        },
+        "excerpt": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Excerpt"
+        },
+        "fact_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fact Id"
+        }
+      },
+      "required": [
+        "url",
+        "as_of"
+      ],
+      "title": "ReferenceSource",
+      "type": "object"
+    },
+    "SharedModule": {
+      "additionalProperties": false,
+      "properties": {
+        "module": {
+          "title": "Module",
+          "type": "string"
+        },
+        "at": {
+          "enum": [
+            "start",
+            "end"
+          ],
+          "title": "At",
+          "type": "string"
+        },
+        "merge": {
+          "default": false,
+          "description": "Join the next message at the start, or the preceding message at the end.",
+          "title": "Merge",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "module",
+        "at"
+      ],
+      "title": "SharedModule",
+      "type": "object"
+    },
+    "SourcesRule": {
+      "additionalProperties": false,
+      "properties": {
+        "any_of": {
+          "description": "One matching page satisfies the check for that event.",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Any Of",
+          "type": "array",
+          "uniqueItems": true
+        },
+        "type": {
+          "const": "sources",
+          "title": "Type",
+          "type": "string"
+        },
+        "scope": {
+          "default": [
+            "linked"
+          ],
+          "description": "Check each selected URL event independently, using saved web evidence.",
+          "items": {
+            "enum": [
+              "source",
+              "requested",
+              "returned",
+              "linked"
+            ],
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Scope",
+          "type": "array",
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "any_of",
+        "type"
+      ],
+      "title": "SourcesRule",
+      "type": "object"
+    },
+    "Storage": {
+      "additionalProperties": false,
+      "properties": {
+        "url": {
+          "title": "Url",
+          "type": "string"
+        },
+        "blobs": {
+          "title": "Blobs",
+          "type": "string"
+        }
+      },
+      "required": [
+        "url",
+        "blobs"
+      ],
+      "title": "Storage",
+      "type": "object"
+    },
+    "SurveyModule": {
+      "additionalProperties": false,
+      "properties": {
+        "survey": {
+          "description": "Frozen buyer-path snapshot, relative to study.yml.",
+          "title": "Survey",
+          "type": "string"
+        },
+        "label": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Label"
+        }
+      },
+      "required": [
+        "survey"
+      ],
+      "title": "SurveyModule",
+      "type": "object"
+    },
+    "TextModule": {
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Label"
+        },
+        "verify": {
+          "description": "Named rules to check on the answer to this question.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Verify",
+          "type": "array",
+          "uniqueItems": true
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "list_items": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "List Items",
+          "type": "object"
+        }
+      },
+      "required": [
+        "text"
+      ],
+      "title": "TextModule",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "const": "0.1",
+      "title": "Version",
+      "type": "string"
+    },
+    "name": {
+      "title": "Name",
+      "type": "string"
+    },
+    "seed": {
+      "default": 42,
+      "title": "Seed",
+      "type": "integer"
+    },
+    "category": {
+      "$ref": "#/$defs/CategoryInfo"
+    },
+    "answer": {
+      "$ref": "#/$defs/Answer"
+    },
+    "provider_config": {
+      "default": "providers.yml",
+      "title": "Provider Config",
+      "type": "string"
+    },
+    "models": {
+      "items": {
+        "$ref": "#/$defs/ModelRoles"
+      },
+      "minItems": 1,
+      "title": "Models",
+      "type": "array"
+    },
+    "agreement": {
+      "$ref": "#/$defs/AgreementDesign"
+    },
+    "budget": {
+      "$ref": "#/$defs/Budget"
+    },
+    "storage": {
+      "$ref": "#/$defs/Storage"
+    },
+    "report": {
+      "$ref": "#/$defs/CalibrationReport"
+    },
+    "company": {
+      "title": "Company",
+      "type": "string"
+    },
+    "mention_method": {
+      "default": "aliases",
+      "enum": [
+        "aliases",
+        "contextual"
+      ],
+      "title": "Mention Method",
+      "type": "string"
+    },
+    "modules": {
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "$ref": "#/$defs/TextModule"
+          },
+          {
+            "discriminator": {
+              "mapping": {
+                "decision": "#/$defs/DecisionModule",
+                "fixed": "#/$defs/FixedComparisonModule",
+                "mentioned": "#/$defs/MentionedComparisonModule"
+              },
+              "propertyName": "selection"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/DecisionModule"
+              },
+              {
+                "$ref": "#/$defs/FixedComparisonModule"
+              },
+              {
+                "$ref": "#/$defs/MentionedComparisonModule"
+              }
+            ]
+          },
+          {
+            "$ref": "#/$defs/SurveyModule"
+          }
+        ]
+      },
+      "minProperties": 1,
+      "title": "Modules",
+      "type": "object"
+    },
+    "locale": {
+      "default": "en",
+      "description": "Locale for factual verification, e.g. en, en-GB or ru-RU.",
+      "pattern": "^[A-Za-z]{2,3}(?:-[A-Za-z]{4})?(?:-(?:[A-Za-z]{2}|\\d{3}))?$",
+      "title": "Locale",
+      "type": "string"
+    },
+    "verification_rules": {
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/PriceRule"
+          },
+          {
+            "$ref": "#/$defs/QuantityRule"
+          },
+          {
+            "$ref": "#/$defs/FieldsRule"
+          },
+          {
+            "$ref": "#/$defs/RecordRule"
+          },
+          {
+            "$ref": "#/$defs/CitationRule"
+          },
+          {
+            "$ref": "#/$defs/SourcesRule"
+          }
+        ]
+      },
+      "title": "Verification Rules",
+      "type": "object"
+    },
+    "audit": {
+      "description": "Page groups and factual rules for a standalone brao web audit.",
+      "items": {
+        "$ref": "#/$defs/PageAudit"
+      },
+      "title": "Audit",
+      "type": "array"
+    },
+    "verify": {
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "enum": [
+              "each_turn",
+              "final_turn"
+            ],
+            "type": "string"
+          },
+          {
+            "$ref": "#/$defs/GatedFinal"
+          }
+        ]
+      },
+      "description": "Apply a named rule to each turn or the final answer.",
+      "title": "Verify",
+      "type": "object"
+    },
+    "scenarios": {
+      "additionalProperties": {
+        "items": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          ]
+        },
+        "type": "array"
+      },
+      "minProperties": 1,
+      "title": "Scenarios",
+      "type": "object"
+    },
+    "scenario_labels": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "description": "Reader-facing titles for named scenarios.",
+      "title": "Scenario Labels",
+      "type": "object"
+    },
+    "control": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Reserve a scenario for control. If omitted, run all scenarios and use the first for check control.",
+      "title": "Control"
+    },
+    "analysis": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/AnalysisPlan"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "enumerate": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Enumeration"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "competitors": {
+      "items": {
+        "$ref": "#/$defs/Competitor"
+      },
+      "title": "Competitors",
+      "type": "array"
+    },
+    "buyer_mode": {
+      "anyOf": [
+        {
+          "enum": [
+            "adaptive",
+            "scripted"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Optional default for Scenarios and Enumerate. Use --buyer-mode to override it for one run. Defaults to adaptive.",
+      "title": "Buyer Mode"
+    },
+    "recommendation_endpoint": {
+      "anyOf": [
+        {
+          "enum": [
+            "last_substantive",
+            "explicit_final"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Recommendation Endpoint"
+    },
+    "requirement_order": {
+      "anyOf": [
+        {
+          "enum": [
+            "sample",
+            "all"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Requirement Order"
+    },
+    "selector_max_tokens": {
+      "default": 1536,
+      "exclusiveMinimum": 0,
+      "title": "Selector Max Tokens",
+      "type": "integer"
+    },
+    "control_repeats": {
+      "default": 3,
+      "exclusiveMinimum": 0,
+      "title": "Control Repeats",
+      "type": "integer"
+    },
+    "max_rounds": {
+      "exclusiveMinimum": 0,
+      "title": "Max Rounds",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "version",
+    "name",
+    "category",
+    "models",
+    "budget",
+    "storage",
+    "report",
+    "company",
+    "modules",
+    "scenarios",
+    "max_rounds"
+  ],
+  "title": "BriefStudy",
+  "type": "object"
+}

@@ -1,0 +1,224 @@
+#discover {
+  padding: 0 0 32px;
+}
+.dx-modes {
+  display: inline-flex;
+  margin: 12px 0 17px;
+}
+.dx-modes button {
+  min-height: 34px;
+  padding: 4px 14px;
+}
+.dx-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 18px;
+  align-items: end;
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: 18px;
+}
+.dx-field {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.dx-field select {
+  max-width: 100%;
+  font-size: 14px;
+}
+.dx-intro {
+  margin: 19px 0 13px;
+}
+.dx-intro h3 {
+  margin: 0 0 5px;
+}
+.dx-field input[type="number"] {
+  font: inherit;
+  font-size: 14px;
+  width: 7rem;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  padding: 4px;
+  background: var(--paper);
+  color: var(--ink);
+}
+.dx-table-wrap {
+  overflow-x: auto;
+  max-width: 100%;
+  margin: 7px 0 12px;
+}
+.dx-table {
+  width: 100%;
+  border-collapse: collapse;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+.dx-table th,
+.dx-table td {
+  border-bottom: 1px solid var(--rule);
+  text-align: left;
+  padding: 10px 12px 10px 0;
+  vertical-align: top;
+}
+.dx-table th {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+.dx-table tbody th {
+  color: var(--ink);
+  font-size: 15px;
+}
+.dx-table .measure {
+  font-weight: 600;
+  white-space: nowrap;
+}
+.dx-table .small {
+  display: block;
+  line-height: 1.35;
+  margin: 2px 0;
+  color: var(--muted);
+}
+.dx-table details summary,
+.dx-method summary {
+  cursor: pointer;
+}
+.dx-table details summary {
+  color: var(--muted);
+  font-size: 13px;
+}
+.dx-table .grade-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px 12px;
+  margin: 6px 0;
+}
+.dx-table .grade-links button,
+.dx-table td > button {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.dx-table .dx-branch {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 3px;
+}
+.dx-empty {
+  padding: 18px 0;
+  border-top: 1px solid var(--rule);
+}
+.dx-foot {
+  margin: 10px 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.dx-method {
+  margin: 14px 0;
+}
+@media (max-width: 670px) {
+  .dx-table {
+    min-width: 560px;
+  }
+  .dx-filters {
+    gap: 9px 12px;
+  }
+  .dx-field {
+    max-width: 100%;
+  }
+  .scenario-pages {
+    flex-wrap: wrap;
+    gap: 3px 15px;
+  }
+  .dx-table-wrap {
+    overscroll-behavior-x: contain;
+  }
+}
+
+.dx-extra {
+  font-size: 13px;
+  color: var(--muted);
+  max-width: 100%;
+}
+.dx-extra summary {
+  cursor: pointer;
+  padding: 7px 0;
+}
+.dx-extra-body {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.dx-extra[open] {
+  flex-basis: 100%;
+}
+.dx-extra[open] .dx-extra-body {
+  padding: 3px 0 7px;
+}
+.dx-overview {
+  margin: 18px 0 23px;
+}
+.dx-overview h3,
+.dx-pair-heading {
+  margin: 0 0 5px;
+}
+.dx-overview .dx-table {
+  width: 100%;
+  min-width: max-content;
+}
+.dx-overview .dx-table th,
+.dx-overview .dx-table td {
+  width: auto;
+  padding: 8px 10px;
+  text-align: right;
+  white-space: nowrap;
+}
+.dx-overview .dx-table th:first-child,
+.dx-overview .dx-table td:first-child {
+  text-align: left;
+  padding-left: 0;
+}
+.dx-overview .dx-col-pick {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-radius: 4px;
+  padding: 3px 5px;
+}
+.dx-overview .dx-col-pick:hover,
+.dx-overview .dx-col-pick:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.dx-overview .dx-selected-col {
+  background: var(--soft, #f0efed);
+}
+.dx-overview .dx-col-pick[aria-pressed="true"] {
+  background: var(--ink, #211f1f);
+  color: var(--paper, #fff);
+}
+.dx-overview td.dx-selected-col {
+  font-weight: 650;
+}
+.dx-table.dx-facts-by-reply {
+  table-layout: fixed;
+}
+.dx-facts-by-reply th[scope="row"] {
+  font-weight: 500;
+}
+.dx-facts-by-reply thead small {
+  font-weight: 400;
+}
+@media (max-width: 670px) {
+  .dx-table.dx-facts-by-reply {
+    min-width: 21rem;
+  }
+  .dx-table.dx-facts-by-reply:has(th:nth-child(4)) {
+    min-width: 29rem;
+  }
+}

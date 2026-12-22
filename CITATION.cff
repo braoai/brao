@@ -1,0 +1,8 @@
+cff-version: 1.2.0
+message: "If you use brao in your research, please cite the version you ran."
+type: software
+title: "brao (Buyer Research Agent Optimisation)"
+authors:
+  - name: "brao contributors"
+version: "0.1.0.dev0"
+license: Apache-2.0

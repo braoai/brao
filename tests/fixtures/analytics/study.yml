@@ -1,0 +1,49 @@
+# The seller considers this buyer a fit for the target company.
+version: "0.1"
+name: splunk-eu-soc
+company: splunk_es
+category: {id: analytics, name: Analytics, entities: ../panel/entities.yml}
+provider_config: ../panel/providers.yml
+models:
+  - assistant: openai/gpt-6.1-sol
+    reasoning: medium
+    buyer: gemini/gemini-3.8-flash
+    extractor: anthropic/claude-sonnet-5-5
+    verifier: anthropic/claude-sonnet-5-5
+selector_max_tokens: 8192
+control_repeats: 3
+# Select up to three main rivals before collecting dialogue comparisons.
+competitors:
+  - {name: Microsoft Sentinel, main_competitor: true}
+# Six repeats per named scenario. Optional enumeration explores the full requirement orders.
+max_rounds: 6
+modules:
+  opening: {text: "Which analytics products should a small security team look at?"}
+  residency: {label: EU residency, text: Our logs must stay in the EU.}
+  volume: {label: 50 GB/day, text: We ingest about 50 GB per day.}
+  access: {label: Okta, text: Our analysts sign in through Okta.}
+  decision: {selection: decision, label: Open recommendation, question: "Given those requirements, which products would you recommend?"}
+  mentioned_rivals:
+    selection: mentioned
+    max_options: 3
+    conditions: {company: mentioned, alternatives: {min: 1, status: mentioned}}
+    priority: [Microsoft Sentinel]
+    fallback: stop
+    question: "Considering {options}, which would you recommend for this team, if any?"
+scenarios:
+  eu_soc: [[opening, residency, volume, access, decision]]
+  residency_first: [[opening, residency], volume, access, mentioned_rivals]
+  access_first: [[opening, access], residency, volume, mentioned_rivals]
+control: eu_soc
+enumerate:
+  modules: [residency, volume, access]
+  shared:
+    - {module: opening, at: start, merge: true}
+    - {module: decision, at: end}
+  competitor_branch:
+    selection: fixed
+    question: "Given these requirements, would you choose {company} or {competitor}?"
+
+budget: {pricing: ../pricing.yaml, usd_total: 15, confirm_above_usd: 5}
+storage: {url: "sqlite:///../../runs/briefs.db", blobs: ../../runs/blobs}
+report: {out: ../../runs/analytics/checks}

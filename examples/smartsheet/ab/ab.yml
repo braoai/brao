@@ -1,0 +1,61 @@
+version: '0.1'
+check:
+  name: smartsheet-manual-workflow-blocks-140
+  seed: 7
+  panel: ./panel.yml
+  governance: ./governance.yaml
+target:
+  vendor: smartsheet
+  hypothesis: hypothesis.yml
+  crawl:
+    same_site_depth: 1
+    max_pages: 10
+cases:
+  n: 2
+  ids:
+  - workflow
+  - tracker_40k
+  split:
+    dev: 0.5
+    test: 0.5
+measurement:
+  providers:
+  - anthropic
+  repeats: 1
+diagnosis:
+  providers: auto
+  repeats: 1
+  reference_competitors: 3
+  extractor_precision_min: 0.8
+experiment:
+  providers:
+  - anthropic
+  max_variants: 1
+  fork: first_exposure
+  mode: screen
+  min_exposed_prefixes:
+    screen: 100
+    confirm: 250
+  low_exposure_threshold: 0.2
+  forced_exposure_scenario: false
+  familywise_alpha: 0.1
+  permutations: 10000
+  bootstrap:
+    B: 2000
+    cluster: intent
+budget:
+  pricing: ../../pricing.yaml
+  usd_total: 30
+  confirm_above_usd: 0
+storage:
+  url: sqlite:///../../../runs/smartsheet/page-test/study.db
+  blobs: ../../../runs/smartsheet/page-test/blobs
+report:
+  out: ../../../runs/smartsheet/page-test/reports
+  formats:
+  - md
+  - html
+  - json
+telemetry: false
+
+facts: {sheet: ./confirmed.yml}

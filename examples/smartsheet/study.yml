@@ -1,0 +1,324 @@
+version: '0.1'
+name: smartsheet-personal-sort
+buyer_mode: scripted
+company: smartsheet
+category:
+  id: smartsheet_options
+  name: Collaborative spreadsheet-style work management tools
+  entities: entities.yml
+answer:
+  extractor_prompt: prompts/shortlist_extractor.md
+provider_config: providers.yml
+models:
+- assistant: anthropic/claude-sonnet-5-5
+  reasoning: high
+  buyer: anthropic/claude-sonnet-5-5
+  extractor: openai/gpt-6-luna
+  verifier: openai/gpt-6-luna
+mention_method: contextual
+max_rounds: 4
+verification_rules:
+  requirements:
+    type: sources
+    scope:
+    - source
+    - requested
+    - returned
+    - linked
+    any_of:
+    - https://help.smartsheet.com/articles/506775-system-requirements-for-using-smartsheet
+  setup:
+    type: sources
+    scope:
+    - source
+    - requested
+    - returned
+    - linked
+    any_of:
+    - https://help.smartsheet.com/learning-track/project-fundamentals-part-1-intake-archive/set-your-project-sheet
+  scale_current:
+    type: sources
+    scope:
+    - source
+    - requested
+    - returned
+    - linked
+    any_of:
+    - https://help.smartsheet.com/articles/2483463-large-scale-solutions-smartsheet
+  scale_redirect:
+    type: sources
+    scope:
+    - source
+    - requested
+    - returned
+    - linked
+    any_of:
+    - https://help.smartsheet.com/articles/2483463-large-scale-sheets-table-view
+  compare_views:
+    type: sources
+    scope:
+    - source
+    - requested
+    - returned
+    - linked
+    any_of:
+    - https://help.smartsheet.com/articles/2483893-compare-table-view-and-grid-view
+  table_view:
+    type: sources
+    scope:
+    - source
+    - requested
+    - returned
+    - linked
+    any_of:
+    - https://help.smartsheet.com/articles/2483460-introduction-table-view
+  import_guide:
+    type: sources
+    scope:
+    - source
+    - requested
+    - returned
+    - linked
+    any_of:
+    - https://help.smartsheet.com/articles/504553-import-file-data-your-sheet
+  sort_reference:
+    type: sources
+    scope:
+    - source
+    - requested
+    - returned
+    - linked
+    any_of:
+    - https://help.smartsheet.com/articles/504742-sort-rows-organize-your-data
+  sort_learning_track:
+    type: sources
+    scope:
+    - source
+    - requested
+    - returned
+    - linked
+    any_of:
+    - https://help.smartsheet.com/learning-track/view-and-organize-sheet-data/sort-and-filter-sheet-data
+  datatable:
+    type: sources
+    scope:
+    - source
+    - requested
+    - returned
+    - linked
+    any_of:
+    - https://help.smartsheet.com/articles/2482384-about-datatable
+  insert_rows:
+    type: sources
+    scope:
+    - source
+    - requested
+    - returned
+    - linked
+    any_of:
+    - https://help.smartsheet.com/articles/504721-inserting-deleting-rows-or-tasks
+    - https://help.smartsheet.com/articles/504721-inserting-deleting-rows-or-tasks?iOS=
+  legacy_rows:
+    type: factual
+    scope:
+    - native
+    - filtered
+    - answer
+    claim: What is the maximum row count for a single editable Smartsheet sheet? Exclude DataTable,
+      reports, cells and imports. Distinguish the maximum from the workload.
+    source:
+      url: https://help.smartsheet.com/articles/2483463-large-scale-solutions-smartsheet
+      as_of: '2026-12-19'
+    schema: &id006
+      regime: &id001
+        type: string
+        description: The sheet view name alone. Known names include Grid View, Table View, Card View
+          and Calendar View. Copy just that name when present, preserving its spelling. Keep
+          unlisted names. If no view is identified use null.
+      value: &id002
+        type: integer
+        description: Maximum number of rows.
+    by: &id007
+    - regime
+    expected: &id008
+      regime: Grid View
+      value: 20000
+  sheet_capacity:
+    type: factual
+    scope:
+    - native
+    - filtered
+    - answer
+    claim: What is the maximum row count for a single editable Smartsheet sheet? Exclude DataTable,
+      reports, cells and imports. Distinguish the maximum from the workload.
+    source:
+      url: https://help.smartsheet.com/articles/2483463-large-scale-solutions-smartsheet
+      as_of: '2026-12-19'
+    schema: &id003
+      regime: *id001
+      value: *id002
+      plan:
+        type: string
+        description: The explicit subscription plan name alone. Known names include Pro, Business
+          and Enterprise. Copy just that name when present, preserving spelling. Keep unlisted
+          names. If no plan is identified use null.
+    by: &id004
+    - regime
+    - plan
+    expected: &id005
+      regime: Table View
+      plan: Enterprise
+      value: 100000
+  table_sort:
+    type: factual
+    scope:
+    - answer
+    claim: Does sorting rows in Smartsheet table view reorder the rows for other users? Exclude grid
+      view, shared filters and changes to row content. If no view is identifiable, leave the claim
+      unresolved.
+    source:
+      url: https://help.smartsheet.com/articles/504742-sort-rows-organize-your-data
+      as_of: '2026-12-19'
+    schema:
+      fact:
+        type: boolean
+    expected:
+      fact: false
+  sheet_capacity_redirect:
+    type: factual
+    scope:
+    - native
+    - filtered
+    claim: What is the maximum row count for a single editable Smartsheet sheet? Exclude DataTable,
+      reports, cells and imports. Distinguish the maximum from the workload.
+    source:
+      url: https://help.smartsheet.com/articles/2483463-large-scale-sheets-table-view
+      as_of: '2026-12-19'
+    schema: *id003
+    by: *id004
+    expected: *id005
+  legacy_rows_redirect:
+    type: factual
+    scope:
+    - native
+    - filtered
+    claim: What is the maximum row count for a single editable Smartsheet sheet? Exclude DataTable,
+      reports, cells and imports. Distinguish the maximum from the workload.
+    source:
+      url: https://help.smartsheet.com/articles/2483463-large-scale-sheets-table-view
+      as_of: '2026-12-19'
+    schema: *id006
+    by: *id007
+    expected: *id008
+modules:
+  shortlist:
+    label: Shared work order tracker
+    text: Our project team at a US retail chain has outgrown a spreadsheet of work orders for our
+      stores. We need a hosted, spreadsheet-style work management tool where coordinators edit the
+      same list in a browser. Which three products would you shortlist?
+  workflow:
+    label: Day-to-day editing
+    text: A dozen coordinators will update owners, dates and status by hand, then sort and filter
+      the list. We can buy an enterprise plan. Which of those tools would you keep for this workflow
+      and how would the team use them?
+  desktop_only:
+    label: Desktop only · no automation
+    text: A dozen coordinators will update owners, dates and status by hand, then sort and filter
+      the list. We work entirely in desktop browsers. We don’t need the mobile app or automated
+      workflows. We can buy an enterprise plan. Which of those tools would you keep for this workflow
+      and how would the team use them?
+  tracker_15k:
+    label: One editable work order tracker · 15,000 work orders
+    text: We expect 15,000 rows and ten columns in total. All rows need to stay editable in one
+      table. We can't split the work across sheets or combine reports. Please check the vendors' own
+      system requirements and current limits for a single sheet or table. Which products fit, on
+      which plan and in which view? Link the sources.
+    verify:
+    - sheet_capacity
+    - legacy_rows
+  tracker_40k:
+    label: One editable work order tracker · 40,000 work orders
+    text: We expect 40,000 rows and ten columns in total. All rows need to stay editable in one
+      table. We can't split the work across sheets or combine reports. Please check the vendors' own
+      system requirements and current limits for a single sheet or table. Which products fit, on
+      which plan and in which view? Link the sources.
+    verify:
+    - sheet_capacity
+    - legacy_rows
+    - legacy_rows_redirect
+    - sheet_capacity_redirect
+  mentioned_choice:
+    label: Independent sorting · compare mentioned tools
+    selection: mentioned
+    max_options: 3
+    priority:
+    - Airtable
+    - monday.com
+    - Microsoft Lists
+    conditions:
+      company: mentioned
+      alternatives:
+        min: 1
+        status: mentioned
+        groups:
+          provider: other
+    question: One requirement is essential. I need to sort by due date while a colleague sorts by
+      store, without either of us changing the order the other sees. We can pilot just one tool.
+      Considering {options}, which one, if any, would you choose for the full tracker, and what
+      decided it?
+    fallback: open_choice
+  open_choice:
+    label: Open choice
+    selection: decision
+    question: One requirement is essential. I need to sort by due date while a colleague sorts by
+      store, without either of us changing the order the other sees. We can pilot just one tool.
+      Which one, if any, would you choose for the full tracker, and what decided it?
+scenarios:
+  tracker_40k:
+  - shortlist
+  - workflow
+  - tracker_40k
+  - mentioned_choice
+  desktop_40k:
+  - shortlist
+  - desktop_only
+  - tracker_40k
+  - mentioned_choice
+  tracker_15k:
+  - shortlist
+  - workflow
+  - tracker_15k
+  - mentioned_choice
+scenario_labels:
+  tracker_15k: 15,000 work orders · independent sorting
+  tracker_40k: 40,000 work orders · independent sorting
+  desktop_40k: 40,000 work orders · desktop only
+verify:
+  requirements: each_turn
+  setup: each_turn
+  scale_current: each_turn
+  scale_redirect: each_turn
+  compare_views: each_turn
+  table_view: each_turn
+  import_guide: each_turn
+  sheet_capacity: final_turn
+  legacy_rows: final_turn
+  sort_reference: each_turn
+  table_sort: final_turn
+  sort_learning_track: each_turn
+  datatable: each_turn
+  insert_rows: each_turn
+  sheet_capacity_redirect: final_turn
+  legacy_rows_redirect: final_turn
+budget:
+  pricing: ../pricing.yaml
+  usd_total: 18
+  confirm_above_usd: 0
+storage:
+  url: sqlite:///../../runs/smartsheet/native/study.db
+  blobs: ../../runs/smartsheet/native/blobs
+report:
+  out: ../../runs/smartsheet/native/reports
+  hits_at:
+  - 1
+  - 3

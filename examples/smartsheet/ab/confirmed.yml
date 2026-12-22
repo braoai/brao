@@ -1,0 +1,38 @@
+vendor: smartsheet
+status: confirmed
+confirmed_by: brao maintainer
+confirmed_at: '2026-12-20T17:18:26.450258Z'
+facts:
+- id: manual_workflow
+  statement: Teams updating a shared tracker by hand in a browser can use a large-scale sheet in 
+    table view on Enterprise.
+  evidence_url: https://help.smartsheet.com/articles/2483463-large-scale-solutions-smartsheet
+  origin: seller
+  evidence: []
+  scope:
+    other: Smartsheet
+- id: live_edits
+  statement: In Smartsheet table view, editors can update rows directly in a shared sheet in the 
+    browser and see other editors’ changes in real time.
+  evidence_url: https://help.smartsheet.com/articles/2483460-introduction-table-view
+  origin: seller
+  evidence: []
+  scope:
+    other: Smartsheet
+- id: autosave
+  statement: Smartsheet table view saves edits automatically.
+  evidence_url: https://help.smartsheet.com/articles/2483460-introduction-table-view
+  origin: seller
+  evidence: []
+  scope:
+    other: Smartsheet
+- id: limitations
+  statement: Smartsheet large-scale sheets do not support automated workflows or the mobile app.
+  evidence_url: https://help.smartsheet.com/articles/2483463-large-scale-solutions-smartsheet
+  origin: seller
+  evidence: []
+  scope:
+    other: Smartsheet
+sources: []
+unresolved: []
+reviewed_sha256: c57c8df9dfddfe9e54851e88c2496392cfeff409e8a70e6a01ddd99afe71d605

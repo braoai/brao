@@ -1,0 +1,44 @@
+# yaml-language-server: $schema=./study.schema.json
+version: "0.1"
+name: video-bar-shortlist
+company: room_bar_pro
+category: {id: video_bars, name: Meeting room video bars, entities: ./video-bars.yml}
+provider_config: ./providers.yml
+models:
+  - assistant: anthropic/claude-sonnet-5-5
+    reasoning: medium
+    buyer: anthropic/claude-sonnet-5-5
+    extractor: openai/gpt-6-luna
+    verifier: openai/gpt-6-luna
+mention_method: contextual
+max_rounds: 4
+
+modules:
+  opening: "Which video bars would you shortlist for a medium Microsoft Teams room on Android?"
+  certification: {label: Teams certification, text: Which products are certified for this room size?}
+  guest_laptop: {label: Guest access, text: Can guests use the camera and microphones over one cable?}
+  room_kit: {label: Equipment per room, text: What controller and cables do we need to buy separately?}
+  decision: {selection: decision, question: "Which setup would you choose for these rooms?"}
+  mentioned_rivals:
+    selection: mentioned
+    max_options: 3
+    conditions: {company: mentioned, alternatives: {min: 1, status: mentioned, groups: {manufacturer: other}}}
+    fallback: decision
+    question: "Considering {options}, which setup would you choose for these rooms?"
+scenarios:
+  full_brief: [[opening, certification, guest_laptop, room_kit, decision]]
+  certification_first: [[opening, certification], guest_laptop, room_kit, mentioned_rivals]
+  guest_first: [[opening, guest_laptop], certification, room_kit, mentioned_rivals]
+scenario_labels:
+  certification_first: Starting with Teams certification
+  guest_first: Starting with guest access
+control: full_brief
+enumerate:
+  modules: [certification, guest_laptop, room_kit]
+  shared:
+    - {module: opening, at: start, merge: true}
+    - {module: decision, at: end}
+
+budget: {pricing: ../../../examples/pricing.yaml, usd_total: 20, confirm_above_usd: 0}
+storage: {url: "sqlite:///results/study.db", blobs: results/answers}
+report: {out: results/reports, hits_at: [1, 3]}

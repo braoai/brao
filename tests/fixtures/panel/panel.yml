@@ -1,0 +1,46 @@
+# Fixed cases for page experiments. Buyer scenarios run directly from study.yml.
+version: "0.1"
+name: analytics-calibration-v1
+seed: 42
+category: {id: analytics, name: Analytics, entities: ./entities.yml}
+answer:
+  k: 3
+provider_config: providers.yml
+models:
+  - assistant: anthropic/claude-sonnet-5-5
+    reasoning: medium
+    buyer: anthropic/claude-sonnet-5-5
+    extractor: openai/gpt-6.1-sol
+    verifier: openai/gpt-6.1-sol
+  - assistant: openai/gpt-6.1-sol
+    reasoning: medium
+    buyer: openai/gpt-6.1-sol
+    extractor: gemini/gemini-3.8-flash
+    verifier: gemini/gemini-3.8-flash
+
+requirements: ./requirements.yaml
+intents:
+  n: 60
+  split: {train: 0.6, holdout: 0.4}
+  frozen: null                       # Path and SHA-256 of the reviewed JSONL case catalog.
+
+design:
+  repeats: {}                         # Fixed repeats for a measured panel.
+  pilot: {intents: 10, repeats: 6, split: train}
+
+reliability:
+  max_splits: 262144
+  batch_size: 1024
+
+budget:
+  pricing: ../pricing.yaml
+  usd_total: 60
+  usd_per_provider: 25
+  confirm_above_usd: 5
+
+storage:
+  url: sqlite:///../../runs/brao.db
+  blobs: ../../runs/blobs
+report:
+  out: ../../runs/analytics/calibration/
+telemetry: false

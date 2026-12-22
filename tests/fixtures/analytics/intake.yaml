@@ -1,0 +1,17 @@
+# Seller's answers to the agent. This file is kept with the brief for study design.
+company: splunk_es
+brief_id: eu_soc
+competitors:
+  - name: Microsoft Sentinel
+    vendor_id: microsoft_sentinel
+    sources: [seller]
+    main_competitor: true
+    control_observations: []
+# Add model to sources when a black-box control names this vendor. Keep the seller
+# source if present. For each observation record provider, answer run_key and outcome
+# (mentioned, recommended or ruled out). The seller can select up to three main competitors.
+dialogue_design:
+  max_buyer_turns: 4
+  competitor_branch:
+    selection: fixed
+    question: "Given these requirements, would you choose {company} or {competitor}?"

@@ -1,0 +1,74 @@
+schema:
+  manufacturer: {type: string, description: "Video bar manufacturer. Preserve the brand given in the answer."}
+  product: {type: string, description: "Model including family, generation and suffix. Exclude controllers, displays and adapters."}
+
+dictionaries:
+  manufacturer:
+    neat: ["Neat"]
+    logitech: ["Logitech", "Logi"]
+    poly: ["Poly", "HP Poly"]
+    yealink: ["Yealink"]
+    cisco: ["Cisco"]
+    jabra: ["Jabra"]
+
+entities:
+  rally_bar:
+    manufacturer: logitech
+    product: ["Rally Bar", "RallyBar", "VR0019"]
+    domains: ["logitech.com", "logi.com"]
+  rally_bar_2:
+    manufacturer: logitech
+    product: ["Rally Bar 2", "Rally Bar Gen 2", "Rally Bar 2nd Gen", "RallyBar 2", "VR0050"]
+    url_patterns: ["logitech.com/*/rally-bar-2*"]
+  rally_bar_mini:
+    manufacturer: logitech
+    product: ["Rally Bar Mini", "RallyBar Mini", "VR0020"]
+    url_patterns: ["logitech.com/*/rally-bar-mini*"]
+  rally_bar_huddle:
+    manufacturer: logitech
+    product: ["Rally Bar Huddle", "RallyBar Huddle", "VR0034"]
+    url_patterns: ["logitech.com/*/rally-bar-huddle*"]
+  studio_x52:
+    manufacturer: poly
+    product: ["Studio X52"]
+    domains: ["poly.com", "hp.com"]
+  meetingbar_a20:
+    manufacturer: yealink
+    product: ["MeetingBar A20", "Meeting Bar A20"]
+    url_patterns: ["yealink.com/*meetingbar-a20*", "yealink.com/*meetingbara20*"]
+  meetingbar_a30:
+    manufacturer: yealink
+    product: ["MeetingBar A30", "Meeting Bar A30"]
+    url_patterns: ["yealink.com/*meetingbar-a30*", "yealink.com/*meetingbara30*"]
+  meetingbar_a40:
+    manufacturer: yealink
+    product: ["MeetingBar A40", "Meeting Bar A40"]
+    url_patterns: ["yealink.com/*meetingbar-a40*", "yealink.com/*meetingbara40*"]
+  neat_bar_2:
+    manufacturer: neat
+    product: ["Bar Gen 2", "Bar Gen2", "Bar 2", "Bar 2nd Gen", "Bar 2nd generation", "Bar Generation 2", "Bar second generation"]
+    url_patterns: ["neat.no/bar-2*", "*.neat.no/bar-2*", "neat.no/neat-bar-gen-2*", "*.neat.no/neat-bar-gen-2*"]
+  neat_bar_pro:
+    manufacturer: neat
+    product: ["Bar Pro"]
+    url_patterns: ["neat.no/bar-pro*", "*.neat.no/bar-pro*"]
+  neat_bar:
+    manufacturer: neat
+    product: ["Bar"]
+    domains: ["neat.no"]
+  panacast_55:
+    manufacturer: jabra
+    product: ["PanaCast 55 VBS"]
+    domains: ["jabra.com"]
+  room_bar_pro:
+    manufacturer: cisco
+    product: ["Room Bar Pro"]
+    domains: ["cisco.com", "webex.com"]
+  room_bar:
+    manufacturer: cisco
+    product: ["Room Bar"]
+    url_patterns: ["cisco.com/*/webex-room-bar-ds.*", "webex.com/*/cisco-room-bar/*"]
+  neat_board:
+    manufacturer: neat
+    product: ["Board"]
+    url_patterns: ["neat.no/board*", "*.neat.no/board*"]
