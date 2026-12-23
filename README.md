@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://github.com/braoai/brao/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/braoai/brao/ci.yml?branch=main&amp;label=CI&amp;style=flat-square"></a>
-  <a href="https://pypi.org/project/brao/"><img alt="PyPI version" src="https://img.shields.io/pypi/v/brao?label=PyPI&amp;style=flat-square"></a>
+  <a href="https://pypi.org/project/brao/"><img alt="PyPI version" src="https://img.shields.io/pypi/v/brao.svg?style=flat-square&amp;label=PyPI"></a>
   <a href="https://github.com/braoai/brao/blob/main/pyproject.toml"><img alt="Python 3.11+" src="https://img.shields.io/badge/Python-3.11%2B-3776AB?style=flat-square"></a>
   <a href="https://github.com/braoai/brao/blob/main/LICENSE"><img alt="Apache License 2.0" src="https://img.shields.io/github/license/braoai/brao?label=License&amp;style=flat-square"></a>
 </p>
