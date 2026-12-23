@@ -4,5 +4,5 @@ type: software
 title: "brao (Buyer Research Agent Optimisation)"
 authors:
   - name: "brao contributors"
-version: "0.1.0.dev0"
+version: "0.1.0"
 license: Apache-2.0

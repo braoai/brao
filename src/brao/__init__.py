@@ -1,3 +1,3 @@
-"""brao: Buyer Research Agent Optimization (working name)."""
+"""brao (Buyer Research Agent Optimisation)."""
 
-__version__ = "0.1.0.dev0"
+__version__ = "0.1.0"
